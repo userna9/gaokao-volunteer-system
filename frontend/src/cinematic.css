@@ -1,0 +1,945 @@
+﻿/* ════════════════════════════════════════════════════════════════════
+   CINEMATIC CAMPUS · 海峡志愿首页
+   五幕结构：电影海报 → 品牌叙事 → 探索 → AI 规划 → 未来由你定义
+
+   设计原则：
+   · 首屏海报是唯一视觉主体，导航/标题/按钮浮在图上，不是"卡片里放图"
+   · 图片与文字分离实现（img + scrim 两层），移动端可独立裁切
+   · 滚动从深色平滑过渡到浅色，再回深色，最后情绪收尾
+   · 全部动效支持 prefers-reduced-motion
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 设计令牌 ── */
+:root {
+  --cc-void: #05070C;
+  --cc-ink: #0B1220;
+  --cc-ink-2: #16233A;
+  --cc-mist: #F4F6FA;
+  --cc-white: #FFFFFF;
+  --cc-line-dark: rgba(255, 255, 255, 0.10);
+  --cc-line-light: #E2E8F2;
+  --cc-text-dark: #EEF4FF;
+  --cc-text-dark-2: rgba(238, 244, 255, 0.66);
+  --cc-text-light: #0C1524;
+  --cc-text-light-2: #5A6B82;
+  --cc-blue: #6FA8FF;
+  --cc-blue-deep: #3F5F9E;
+  --cc-gold: #E4C98A;
+  --cc-r-sm: 12px;
+  --cc-r-md: 20px;
+  --cc-r-lg: 28px;
+  --cc-ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --cc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   0. 首页时把全局背景压成纯黑，避免旧浅色底透出来
+   ══════════════════════════════════════════════════════════════════ */
+html[data-cine] .portal-app:has(.cine-root) {
+  background: var(--cc-void) !important;
+  color-scheme: dark;
+}
+
+/* 首页隐藏旧的 hero / 推广区（如果还渲染的话） */
+html[data-cine] .portal-app .home-main { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   1. 导航：首屏透明，滚动后液态玻璃
+   ══════════════════════════════════════════════════════════════════ */
+html[data-cine] .portal-app .portal-header {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: transparent !important;
+  border-bottom: 1px solid transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    background 420ms var(--cc-ease),
+    border-color 420ms var(--cc-ease),
+    box-shadow 420ms var(--cc-ease),
+    backdrop-filter 420ms var(--cc-ease) !important;
+}
+
+/* 滚动后：玻璃条 */
+html[data-cine][data-cine-scrolled] .portal-app .portal-header {
+  background: rgba(31, 58, 89, 0.82) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 32px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: blur(26px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+}
+
+/* 首屏内：文字一律浅色（因为压在海报暗部） */
+html[data-cine] .portal-app .brand-copy strong {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-cine] .portal-app .brand-copy small {
+  color: rgba(255, 255, 255, 0.62) !important;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4) !important;
+}
+/* 注意：这里不能用 backdrop-filter —— 它会创建包含块，
+   让 .column-dropdown（absolute）相对导航胶囊定位，而不是 .header-inner。
+   玻璃效果由外层 .portal-header 承担，视觉差异极小。 */
+html[data-cine] .portal-app .portal-nav {
+  background: rgba(42, 72, 101, 0.62) !important;
+  border: 1px solid rgba(204, 229, 246, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(6, 20, 36, 0.15) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-cine] .portal-app .portal-nav > a,
+html[data-cine] .portal-app .column-trigger {
+  color: rgba(255, 255, 255, 0.80) !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-cine] .portal-app .portal-nav > a:hover,
+html[data-cine] .portal-app .column-trigger:hover { color: #FFFFFF !important; }
+html[data-cine] .portal-app .portal-nav .selected,
+html[data-cine] .portal-app .column-trigger.selected { color: #FFFFFF !important; }
+
+html[data-cine] .portal-app .nav-indicator { display: none !important; }
+html[data-cine] .portal-app .nav-indicator {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 2px 10px rgba(0, 0, 0, 0.24) !important;
+}
+
+html[data-cine] .portal-app .portal-search {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+html[data-cine] .portal-app .portal-search:focus-within {
+  border-color: rgba(111, 168, 255, 0.62) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 0 0 3px rgba(111, 168, 255, 0.18) !important;
+}
+html[data-cine] .portal-app .portal-search input { color: #FFFFFF !important; }
+html[data-cine] .portal-app .portal-search input::placeholder { color: rgba(255, 255, 255, 0.52) !important; }
+html[data-cine] .portal-app .portal-search button { color: rgba(255, 255, 255, 0.62) !important; }
+
+html[data-cine] .portal-app .account-entry > span { color: rgba(255, 255, 255, 0.22) !important; }
+html[data-cine] .portal-app .account-entry a:first-of-type {
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #FFFFFF !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+html[data-cine] .portal-app .account-entry a:first-of-type:hover {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+html[data-cine] .portal-app .account-entry a:last-of-type {
+  border: 1px solid transparent !important;
+  background: linear-gradient(135deg, #7FB4FF 0%, #A79BFF 100%) !important;
+  color: #060B14 !important;
+  box-shadow: 0 4px 20px rgba(111, 168, 255, 0.34) !important;
+}
+html[data-cine] .portal-app .account-trigger {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #FFFFFF !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   2. 第一幕：全屏电影海报
+   ══════════════════════════════════════════════════════════════════ */
+.cine-root { position: relative; z-index: 1; background: var(--cc-void); }
+
+.cine-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cc-void);
+}
+
+/* 媒体层：校园海报 */
+.cine-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.cine-hero-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+/* 遮罩层：左侧压暗托住文字，右下保留画面 */
+.cine-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(100deg,
+      rgba(4, 7, 13, 0.90) 0%,
+      rgba(4, 7, 13, 0.76) 24%,
+      rgba(4, 7, 13, 0.42) 48%,
+      rgba(4, 7, 13, 0.14) 70%,
+      rgba(4, 7, 13, 0.04) 100%),
+    linear-gradient(180deg,
+      rgba(4, 7, 13, 0.55) 0%,
+      transparent 24%,
+      transparent 68%,
+      rgba(4, 7, 13, 0.72) 100%);
+}
+/* 蓝调降色，模拟黄昏时刻 */
+.cine-hero-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, rgba(30, 58, 110, 0.18), rgba(10, 16, 30, 0.24));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 内容层 */
+.cine-hero-inner {
+  position: relative;
+  z-index: 3;
+  width: min(1480px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 140px 0 120px;
+}
+.cine-eyebrow {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cc-gold);
+  margin-bottom: 26px;
+  opacity: 0;
+  animation: cc-fade-up 900ms var(--cc-ease-out) 220ms forwards;
+}
+.cine-title {
+  font-size: clamp(44px, 6.2vw, 92px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  margin: 0 0 26px;
+  max-width: 15ch;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  animation: cc-fade-up 1000ms var(--cc-ease-out) 340ms forwards;
+}
+.cine-sub {
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.8;
+  color: var(--cc-text-dark-2);
+  max-width: 42ch;
+  margin: 0 0 44px;
+  opacity: 0;
+  animation: cc-fade-up 1000ms var(--cc-ease-out) 480ms forwards;
+}
+.cine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  opacity: 0;
+  animation: cc-fade-up 1000ms var(--cc-ease-out) 620ms forwards;
+}
+.cine-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 30px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  transition: transform 260ms var(--cc-ease), box-shadow 260ms var(--cc-ease),
+              background 260ms var(--cc-ease), border-color 260ms var(--cc-ease);
+}
+.cine-btn:active { transform: scale(0.975); }
+
+.cine-btn-primary {
+  background: linear-gradient(135deg, #7FB4FF 0%, #A79BFF 100%);
+  color: #060B14;
+  box-shadow: 0 8px 32px rgba(111, 168, 255, 0.34);
+}
+.cine-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 44px rgba(111, 168, 255, 0.46);
+}
+
+.cine-btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.cine-btn-ghost:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+@keyframes cc-fade-up {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 底部条：序号 + 滚动提示 */
+.cine-hero-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: min(1480px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+  opacity: 0;
+  animation: cc-fade-up 900ms var(--cc-ease-out) 900ms forwards;
+}
+.cine-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.cine-scroll-hint::after {
+  content: '';
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent);
+  animation: cc-scroll-pulse 2.4s ease-in-out infinite;
+}
+@keyframes cc-scroll-pulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.7); }
+  50%      { opacity: 1;   transform: scaleY(1); }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   3. 第二幕：品牌叙事（浅色，大留白）
+   ══════════════════════════════════════════════════════════════════ */
+.cine-story {
+  position: relative;
+  background: var(--cc-mist);
+  color: var(--cc-text-light);
+  padding: clamp(64px, 8.5vw, 118px) 0;
+}
+.cine-wrap {
+  width: min(1480px, calc(100% - 64px));
+  margin: 0 auto;
+}
+.cine-kicker {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cc-blue-deep);
+  margin-bottom: 22px;
+}
+.cine-h2 {
+  font-size: clamp(32px, 3.9vw, 56px);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--cc-text-light);
+  margin: 0 0 26px;
+  max-width: 22ch;
+}
+.cine-lead {
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.9;
+  color: var(--cc-text-light-2);
+  max-width: 54ch;
+  margin: 0;
+}
+
+/* 数据行 */
+.cine-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: clamp(48px, 6vw, 76px);
+  background: var(--cc-line-light);
+  border-top: 1px solid var(--cc-line-light);
+  border-bottom: 1px solid var(--cc-line-light);
+}
+.cine-stat {
+  background: var(--cc-mist);
+  padding: 30px 0;
+}
+.cine-stat dt {
+  font-size: 12px;
+  color: var(--cc-text-light-2);
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+.cine-stat dd {
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--cc-text-light);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.cine-stat dd span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cc-text-light-2);
+  margin-left: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   4. 第三幕：探索（不对称 Bento）
+   ══════════════════════════════════════════════════════════════════ */
+.cine-explore {
+  background: var(--cc-white);
+  color: var(--cc-text-light);
+  padding: clamp(64px, 8.5vw, 118px) 0;
+}
+.cine-explore-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: clamp(44px, 5vw, 68px);
+}
+.cine-explore-head .cine-h2 { margin-bottom: 0; }
+
+.cine-bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 190px;
+  gap: 16px;
+}
+.cine-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 26px;
+  border-radius: var(--cc-r-md);
+  overflow: hidden;
+  text-decoration: none;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 420ms var(--cc-ease), box-shadow 420ms var(--cc-ease);
+}
+.cine-tile:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(12, 20, 36, 0.24); }
+.cine-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--cc-ease);
+}
+.cine-tile:hover img { transform: scale(1.06); }
+.cine-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 18, 0.18) 0%, rgba(6, 10, 18, 0.52) 46%, rgba(6, 10, 18, 0.94) 100%);
+}
+.cine-tile > * { position: relative; z-index: 1; }
+.cine-tile h3 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0 0 7px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+.cine-tile p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.84);
+  margin: 0;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+.cine-tile-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: auto;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 尺寸变体：制造不对称 */
+.cine-tile-a { grid-column: span 4; grid-row: span 2; }
+.cine-tile-b { grid-column: span 2; grid-row: span 1; }
+.cine-tile-c { grid-column: span 2; grid-row: span 1; }
+.cine-tile-d { grid-column: span 2; grid-row: span 1; }
+.cine-tile-e { grid-column: span 4; grid-row: span 1; }
+
+/* 纯色变体（无图，靠色块） */
+.cine-tile-plain {
+  background: linear-gradient(150deg, #0F1B2E 0%, #0A1220 100%);
+}
+.cine-tile-plain::after { display: none; }
+.cine-tile-plain h3 { color: #FFFFFF; }
+.cine-tile-plain p { color: rgba(255, 255, 255, 0.66); }
+
+/* ══════════════════════════════════════════════════════════════════
+   5. 第四幕：AI 智能规划（深色）
+   ══════════════════════════════════════════════════════════════════ */
+.cine-ai {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 50% at 78% 8%, rgba(111, 168, 255, 0.14) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 42% at 12% 76%, rgba(167, 155, 255, 0.10) 0%, transparent 66%),
+    linear-gradient(180deg, #070B13 0%, #0B1220 52%, #070B13 100%);
+  color: var(--cc-text-dark);
+  padding: clamp(64px, 8.5vw, 118px) 0;
+  overflow: hidden;
+}
+.cine-ai-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.cine-ai-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.30;
+  filter: saturate(0.9) blur(1px);
+}
+.cine-ai-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 76% at 50% 42%, transparent 0%, rgba(7, 11, 19, 0.72) 74%);
+}
+.cine-ai > .cine-wrap { position: relative; z-index: 1; }
+.cine-ai .cine-kicker { color: var(--cc-blue); }
+.cine-ai .cine-h2 { color: #FFFFFF; }
+.cine-ai .cine-lead { color: var(--cc-text-dark-2); }
+
+.cine-ai-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  margin-top: clamp(44px, 5vw, 64px);
+}
+
+/* 玻璃面板 */
+.cine-glass {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: var(--cc-r-lg);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 24px 64px rgba(0, 0, 0, 0.34);
+  padding: clamp(24px, 3vw, 36px);
+}
+.cine-glass-label {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cc-blue);
+  margin-bottom: 18px;
+}
+.cine-glass h3 {
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin: 0 0 12px;
+}
+.cine-glass p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--cc-text-dark-2);
+  margin: 0 0 24px;
+}
+
+/* 模拟输入框 */
+.cine-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 8px 0 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.cine-input span {
+  flex: 1;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.44);
+}
+.cine-input button {
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7FB4FF 0%, #A79BFF 100%);
+  color: #060B14;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 220ms var(--cc-ease);
+}
+.cine-input button:hover { transform: translateY(-1px); }
+
+/* 右侧功能清单 */
+.cine-ai-list { display: grid; gap: 14px; }
+.cine-ai-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px 22px;
+  border-radius: var(--cc-r-md);
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 320ms var(--cc-ease), border-color 320ms var(--cc-ease);
+}
+.cine-ai-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(111, 168, 255, 0.28);
+}
+.cine-ai-num {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(111, 168, 255, 0.14);
+  border: 1px solid rgba(111, 168, 255, 0.26);
+  color: var(--cc-blue);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.cine-ai-item strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 5px;
+}
+.cine-ai-item p {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6. 第五幕：未来由你定义（情绪收尾）
+   ══════════════════════════════════════════════════════════════════ */
+.cine-future {
+  position: relative;
+  min-height: 78svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cc-void);
+}
+.cine-future-media { position: absolute; inset: 0; z-index: 0; }
+.cine-future-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  opacity: 0.42;
+  filter: saturate(0.85);
+}
+.cine-future-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(5, 8, 14, 0.42) 0%, rgba(5, 8, 14, 0.88) 70%, #05070C 100%);
+}
+.cine-future-inner {
+  position: relative;
+  z-index: 2;
+  width: min(820px, calc(100% - 64px));
+  padding: 120px 0;
+}
+.cine-future h2 {
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  margin: 0 0 22px;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+}
+.cine-future p {
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.66);
+  margin: 0 0 40px;
+}
+.cine-future .cine-actions { justify-content: center; }
+
+/* ══════════════════════════════════════════════════════════════════
+   7. 滚动渐入
+   ══════════════════════════════════════════════════════════════════ */
+.cine-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 700ms var(--cc-ease-out), transform 700ms var(--cc-ease-out);
+}
+.cine-reveal.cine-in { opacity: 1; transform: none; }
+
+/* ══════════════════════════════════════════════════════════════════
+   8. 响应式
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1080px) {
+  .cine-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 170px; }
+  .cine-tile-a { grid-column: span 4; grid-row: span 2; }
+  .cine-tile-b, .cine-tile-c { grid-column: span 2; }
+  .cine-tile-d { grid-column: span 2; }
+  .cine-tile-e { grid-column: span 2; }
+  .cine-ai-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .cine-hero-inner { padding: 120px 0 140px; }
+  .cine-hero-foot { font-size: 10px; letter-spacing: 0.12em; }
+  .cine-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cine-explore-head { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .cine-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 160px; }
+  .cine-tile-a { grid-column: span 2; grid-row: span 2; }
+  .cine-tile-b, .cine-tile-c, .cine-tile-d, .cine-tile-e { grid-column: span 2; }
+}
+
+@media (max-width: 600px) {
+  /* 移动端保留画面中心的校园主楼 */
+  .cine-hero { min-height: 92svh; align-items: flex-end; }
+  .cine-hero-media img { object-position: 62% 34%; }
+  .cine-hero-scrim {
+    background:
+      linear-gradient(180deg,
+        rgba(4, 7, 13, 0.62) 0%,
+        rgba(4, 7, 13, 0.30) 26%,
+        rgba(4, 7, 13, 0.72) 62%,
+        rgba(4, 7, 13, 0.94) 100%);
+  }
+  .cine-hero-inner { padding: 100px 0 110px; }
+  .cine-title { font-size: clamp(30px, 8.4vw, 40px); max-width: none; padding-right: 4px; }
+  .cine-sub { font-size: 14px; margin-bottom: 32px; }
+  .cine-actions { gap: 10px; }
+  .cine-btn { height: 48px; padding: 0 22px; font-size: 14px; flex: 1 1 auto; }
+  .cine-hero-foot { padding-bottom: 24px; padding-right: 96px; }
+  .cine-hero-foot .cine-scroll-hint { display: none; }
+  /* 抽屉贴边修正 */
+  html[data-cine] .portal-app .portal-nav { right: 12px !important; left: 12px !important; }
+  .cine-scroll-hint::after { height: 24px; }
+  .cine-stats { gap: 1px; }
+  .cine-stat { padding: 22px 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   9. 无障碍：减少动效
+   ══════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .cine-eyebrow, .cine-title, .cine-sub, .cine-actions, .cine-hero-foot {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .cine-scroll-hint::after { animation: none !important; }
+  .cine-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .cine-tile, .cine-tile img, .cine-btn { transition: none !important; }
+  .cine-tile:hover { transform: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   10. 导航配色跟随当前幕（深幕=深玻璃，浅幕=白玻璃）
+   由 CinematicHome.vue 的 IntersectionObserver 写入 data-cine-tone
+   ══════════════════════════════════════════════════════════════════ */
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-header {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-bottom: 1px solid rgba(15, 21, 34, 0.07) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 24px rgba(40, 70, 110, 0.07) !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .brand-copy strong {
+  color: #0F1522 !important;
+  text-shadow: none !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .brand-copy small {
+  color: #8A99AD !important;
+  text-shadow: none !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-nav {
+  background: rgba(15, 21, 34, 0.05) !important;
+  border: 1px solid rgba(15, 21, 34, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-nav > a,
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .column-trigger {
+  color: #3C4A5E !important;
+  text-shadow: none !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-nav > a:hover,
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .column-trigger:hover { color: #0F1522 !important; }
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-nav .selected { color: #0F1522 !important; }
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-search {
+  border: 1px solid rgba(15, 21, 34, 0.09) !important;
+  background: rgba(15, 21, 34, 0.04) !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-search input { color: #0F1522 !important; }
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-search input::placeholder { color: #8A99AD !important; }
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .portal-search button { color: #8A99AD !important; }
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .account-entry a:first-of-type {
+  border: 1px solid rgba(15, 21, 34, 0.12) !important;
+  background: #FFFFFF !important;
+  color: #0F1522 !important;
+}
+html[data-cine][data-cine-tone="light"][data-cine-scrolled] .portal-app .account-trigger {
+  border: 1px solid rgba(15, 21, 34, 0.11) !important;
+  background: #FFFFFF !important;
+  color: #0F1522 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   11. 移动端导航：只保留 Logo / 搜索 / 汉堡，其余收进抽屉
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 汉堡按钮（由 CinematicHome.vue 渲染） */
+.cine-burger {
+  display: none;
+}
+@media (max-width: 900px) {
+  .cine-burger {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 300;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(10, 16, 26, 0.62);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background 260ms var(--cc-ease), border-color 260ms var(--cc-ease);
+  }
+  .cine-burger:hover { background: rgba(10, 16, 26, 0.82); }
+  .cine-burger svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+  /* 移动端：导航胶囊默认收起，收进右侧抽屉 */
+  html[data-cine] .portal-app .portal-nav {
+    position: fixed !important;
+    top: 72px;
+    right: 12px;
+    left: 12px;
+    z-index: 115;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    border-radius: 20px;
+    background: rgba(10, 16, 26, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(26px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
+    height: auto !important;
+    max-height: calc(100svh - 96px);
+    overflow-y: auto;
+  }
+  html[data-cine][data-cine-menu] .portal-app .portal-nav { display: flex; }
+  html[data-cine] .portal-app .portal-nav > a,
+  html[data-cine] .portal-app .column-trigger {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 13px 16px;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.86) !important;
+    text-shadow: none !important;
+    font-size: 15px !important;
+  }
+  html[data-cine] .portal-app .portal-nav > a:hover,
+  html[data-cine] .portal-app .column-trigger:hover {
+    background: rgba(111, 168, 255, 0.14) !important;
+    color: #FFFFFF !important;
+  }
+  html[data-cine] .portal-app .column-menu { width: 100%; }
+  /* 移动端搜索框收窄，避免和账号按钮抢空间 */
+  html[data-cine] .portal-app .header-inner { gap: 10px; }
+  html[data-cine] .portal-app .portal-search { display: none; }
+  html[data-cine] .portal-app .brand-copy small { display: none; }
+  html[data-cine] .portal-app .account-entry a { padding: 0 14px; }
+  /* 抽屉打开时遮罩 */
+  html[data-cine][data-cine-menu] .cine-root::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(4, 7, 13, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-cine] .portal-app .header-inner { padding-right: 64px; }
+}
+
+
+
+
+
+
+/* 下拉菜单的定位基准：确保和 positionColumnMenu() 用的是同一个祖先 */
+html[data-cine] .portal-app .header-inner {
+  position: relative;
+  z-index: 2;
+}
+

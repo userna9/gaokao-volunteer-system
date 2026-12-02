@@ -1,0 +1,92 @@
+{
+  "Beijing": {
+    "file": "/images/cities/beijing.jpg",
+    "author": "Andrzej Otrębski",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Beijing_widok_3.jpg",
+    "title": "File:Beijing widok 3.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Shanghai": {
+    "file": "/images/cities/shanghai.jpg",
+    "author": "Ermell",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shanghai_skyline_waterfront_pudong_A235423.jpg",
+    "title": "File:Shanghai skyline waterfront pudong A235423.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Guangzhou": {
+    "file": "/images/cities/guangzhou.jpg",
+    "author": "chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Guangzhou_dusk_panorama.jpg",
+    "title": "File:Guangzhou dusk panorama.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Shenzhen": {
+    "file": "/images/cities/shenzhen.jpg",
+    "author": "Navjot Singh",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_skyline_of_Shenzhen_20120909.jpg",
+    "title": "File:The skyline of Shenzhen 20120909.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Hangzhou": {
+    "file": "/images/cities/hangzhou.jpg",
+    "author": "Bjoertvedt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:West_Lake_IMG_8756_hangzhou_panorama.jpg",
+    "title": "File:West Lake IMG 8756 hangzhou panorama.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Nanjing": {
+    "file": "/images/cities/nanjing.jpg",
+    "author": "HanjoH",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nanjing_Skyline_2010.jpg",
+    "title": "File:Nanjing Skyline 2010.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Wuhan": {
+    "file": "/images/cities/wuhan.jpg",
+    "author": "Majorantarktis",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_of_Wuhan.jpg",
+    "title": "File:Skyline of Wuhan.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Chengdu": {
+    "file": "/images/cities/chengdu.jpg",
+    "author": "Pierre Marshall",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Central_Chengdu_skyline_at_dawn_-_Flickr.jpg",
+    "title": "File:Central Chengdu skyline at dawn - Flickr.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Xian": {
+    "file": "/images/cities/xian.jpg",
+    "author": "Kevinsmithnyc",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Xian_City_Wall.jpg",
+    "title": "File:Xian City Wall.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  },
+  "Changsha": {
+    "file": "/images/cities/changsha.jpg",
+    "author": "EditQ",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%E9%95%BF%E6%B2%99%E6%B9%98%E6%B1%9F%E5%A4%9C%E6%99%AF.jpg",
+    "title": "File:长沙湘江夜景.jpg",
+    "change": "缩放显示，页面按比例裁切"
+  }
+}

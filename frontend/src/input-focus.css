@@ -1,0 +1,38 @@
+/* Use the field's own rounded shape for focus instead of a rectangular inner outline. */
+.portal-app :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+  textarea,
+  select
+):focus {
+  outline: none !important;
+}
+
+.portal-app :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+  textarea,
+  select
+):focus-visible {
+  box-shadow: 0 0 0 3px rgba(78, 142, 225, .22);
+}
+
+/* Composite search and chat controls already highlight their outer container. */
+.portal-app :is(.portal-search, .inner-hero-search, .composer-glass) :is(input, textarea):focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* The login form uses an underline rather than a rounded field. */
+.portal-app .auth-smoke-stage .minimal-auth-form .ds-input:focus {
+  box-shadow: none !important;
+}
+
+.portal-app .inner-hero-search:focus-within {
+  box-shadow: 0 0 0 3px rgba(78, 142, 225, .22), 0 8px 25px rgba(42, 79, 107, .1) !important;
+}
+
+@media (forced-colors: active) {
+  .portal-app :is(input, textarea, select):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}

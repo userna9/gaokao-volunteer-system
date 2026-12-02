@@ -1,0 +1,158 @@
+.utility-bar { position: relative; z-index: 70; }
+.account-header { position: relative; margin-left: auto; height: 100%; display: flex; align-items: center; }
+.account-entry { display: flex; gap: 13px; align-items: center; font-size: 12px; }
+.account-entry a { color: #eee; text-decoration: none; }
+.account-entry a:hover { color: #fff; text-decoration: underline; }
+.account-entry > span { color: #686868; }
+.account-trigger { display: flex; gap: 8px; align-items: center; background: transparent; color: #eee; border: 0; font: inherit; padding: 3px 0 3px 12px; height: 32px; cursor: pointer; }
+.account-trigger img { border-radius: 50%; }
+.account-trigger > span:first-of-type { max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-dropdown { position: absolute; top: 100%; right: 0; width: 274px; max-width: calc(100vw - 28px); padding: 8px 0; background: #fff; color: #292929; box-shadow: 0 8px 28px #1b2b4429; border: 1px solid #e7eaf0; }
+.account-preview { display: flex; align-items: center; gap: 12px; padding: 17px 20px 20px; border-bottom: 1px solid #edf0f4; margin-bottom: 7px; }
+.account-preview img { border-radius: 50%; }
+.account-preview > div { min-width: 0; display: grid; gap: 4px; }
+.account-preview strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-preview small { color: #626a77; font-size: 12px; overflow-wrap: anywhere; }
+.account-preview div > span { color: #2464dc; font-size: 11px; }
+.account-dropdown > a, .account-logout { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 20px; background: #fff; border: 0; color: #292929; text-decoration: none; font: inherit; font-size: 13px; text-align: left; }
+.account-dropdown > a:hover, .account-logout:hover { background: #f3f7ff; color: #2464dc; }
+.account-dropdown > a > span { color: #939aa5; font-size: 11px; }
+.account-logout { margin-top: 6px; border-top: 1px solid #edf0f4; cursor: pointer; }
+.account-menu-error { color: #b42318; line-height: 1.7; padding: 8px 20px; margin: 0; }
+.auth-main, .account-main { padding-block: 24px 64px; }
+.auth-layout { display: grid; grid-template-columns: 1fr 1fr; max-width: 1020px; margin: 10px auto 0; background: #fff; min-height: 560px; }
+.auth-story { position: relative; overflow: hidden; background: #e7f1fb; }
+.auth-story > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% center; opacity: .65; }
+.auth-story::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,#eaf3ffe8,#eaf3ff00); }
+.auth-story > div { position: relative; z-index: 1; padding: 48px 38px; }
+.auth-story a { color: #2464dc; font-size: 16px; font-weight: 650; text-decoration: none; }
+.auth-story h1 { color: #17304f; font-size: 34px; line-height: 1.65; font-weight: 650; margin: 54px 0 20px; letter-spacing: -.035em; }
+.auth-story p { color: #52677c; font-size: 15px; line-height: 1.9; }
+.auth-form-panel { padding: 40px 52px; }
+.auth-switch { display: flex; gap: 25px; border-bottom: 1px solid #e7eaf0; margin-bottom: 32px; }
+.auth-switch a { padding: 0 2px 14px; border-bottom: 2px solid transparent; color: #626a77; font-size: 15px; text-decoration: none; }
+.auth-switch a.active { color: #2464dc; border-color: #2464dc; }
+.auth-form-panel h2, .account-content h1 { color: #292929; font-size: 28px; line-height: 1.4; font-weight: 650; margin: 0 0 10px; letter-spacing: -.025em; }
+.auth-subtitle { margin: 0 0 27px; color: #626a77; font-size: 14px; line-height: 1.8; }
+.account-form { display: grid; gap: 19px; }
+.account-form label { display: block; color: #363f4d; font-size: 13px; font-weight: 500; }
+.account-form input { display: block; margin-top: 8px; width: 100%; min-width: 0; height: 46px; padding: 11px 13px; border: 1px solid #dce1e8; border-radius: 3px; background: #fff; color: #292929; font: inherit; font-size: 14px; font-weight: 400; }
+.account-form input:focus { outline: 2px solid #2464dc25; border-color: #2464dc; }
+.account-form input::placeholder { color: #969ca6; font-size: 12px; }
+.password-field { display: flex; margin-top: 8px; border: 1px solid #dce1e8; border-radius: 3px; }
+.password-field:focus-within { outline: 2px solid #2464dc25; border-color: #2464dc; }
+.password-field input { border: 0; margin: 0; height: 44px; }
+.password-field input:focus { outline: 0; }
+.password-field button { background: #fff; border: 0; color: #626a77; font-size: 12px; padding: 0 13px; white-space: nowrap; cursor: pointer; }
+.optional { float: right; font-size: 11px; color: #939aa5; font-weight: 400; }
+.field-help { display: block; color: #626a77; font-size: 12px; line-height: 1.8; margin: -7px 0 0; }
+.account-primary, .account-secondary { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 12px 22px; border-radius: 3px; border: 1px solid #2464dc; background: #2464dc; color: #fff; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+.account-primary:hover { background: #1956c8; }
+.account-secondary { background: #fff; color: #2464dc; }
+.account-primary:disabled, .account-secondary:disabled { opacity: .6; cursor: wait; }
+.auth-bottom { margin: 25px 0 0; color: #626a77; font-size: 12px; text-align: center; }
+.auth-bottom a { color: #2464dc; margin-left: 7px; text-decoration: none; }
+.auth-error, .auth-success { margin: 0; padding: 11px 13px; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.auth-error { color: #b42318; background: #fff1f0; }
+.auth-success { color: #176547; background: #eef8f2; }
+.auth-form-panel > .auth-success { margin-bottom: 20px; }
+.auth-banner { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 15px; }
+.auth-banner button { border: 0; background: transparent; color: #176547; cursor: pointer; }
+.account-settings { display: grid; grid-template-columns: 230px minmax(0,1fr); max-width: 1050px; min-height: 570px; margin: 10px auto 0; background: #fff; }
+.account-sidebar { padding: 36px 23px; border-right: 1px solid #edf0f4; display: flex; align-items: center; flex-direction: column; }
+.account-sidebar > img { border-radius: 50%; }
+.account-sidebar > strong { margin-top: 15px; max-width: 100%; overflow-wrap: anywhere; font-size: 18px; font-weight: 600; text-align: center; }
+.account-sidebar > span { color: #626a77; font-size: 12px; margin-top: 7px; overflow-wrap: anywhere; }
+.account-sidebar nav { display: grid; width: 100%; gap: 5px; margin-top: 36px; }
+.account-sidebar nav a { padding: 13px 20px; color: #626a77; text-decoration: none; font-size: 14px; border-radius: 3px; }
+.account-sidebar nav a.active { color: #2464dc; background: #eef4ff; }
+.account-content { padding: 38px 48px 48px; min-width: 0; }
+.account-content > .account-form { max-width: 510px; }
+.account-form h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.avatar-picker { min-width: 0; padding: 0; margin: 0 0 6px; border: 0; }
+.avatar-picker legend { font-size: 13px; color: #363f4d; margin-bottom: 13px; }
+.avatar-presets { display: flex; gap: 12px; flex-wrap: wrap; }
+.avatar-picker button { position: relative; border: 2px solid transparent; border-radius: 50%; padding: 3px; background: transparent; cursor: pointer; }
+.avatar-picker button.chosen { border-color: #2464dc; }
+.avatar-picker img { display: block; border-radius: 50%; }
+.avatar-picker button > span { position: absolute; bottom: 0; right: 0; width: 19px; height: 19px; border-radius: 50%; background: #2464dc; color: white; font-size: 11px; display: grid; place-items: center; }
+
+/* ── 上传真实照片作为头像 ───────────────────────────────────── */
+.avatar-upload {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f8fbff, #f1f6fd);
+}
+.avatar-upload-preview {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #d5dfeb, 0 4px 14px rgba(30, 64, 110, .10);
+}
+.avatar-upload-copy { display: grid; gap: 7px; min-width: 0; }
+.avatar-upload-copy strong { font-size: 13.5px; color: #1c2c44; }
+.avatar-upload-copy small { font-size: 12px; color: #667b91; line-height: 1.65; }
+.avatar-upload-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 3px; }
+/* 原生文件选择框必须彻底隐藏，否则会露在按钮下面 */
+.avatar-upload input[type="file"] { display: none !important; }
+/* 覆盖 .avatar-picker button 的圆形预设样式，上传按钮是胶囊形 */
+.avatar-picker .avatar-upload-actions button {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border: 1px solid #1d4ed8;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s;
+}
+.avatar-picker .avatar-upload-actions button:hover:not(:disabled) { background: #1a45bd; border-color: #1a45bd; }
+.avatar-picker .avatar-upload-actions button:disabled { opacity: .6; cursor: progress; }
+.avatar-picker .avatar-upload-actions .avatar-reset-button {
+  border-color: #d3dde8;
+  background: #fff;
+  color: #4e6178;
+  font-weight: 500;
+}
+.avatar-picker .avatar-upload-actions .avatar-reset-button:hover:not(:disabled) { border-color: #9fb4d1; background: #fff; color: #1d4ed8; }
+.avatar-upload-error { margin: 2px 0 0; font-size: 12px; color: #b42318; }
+.account-readonly { display: grid; gap: 9px; font-size: 13px; color: #363f4d; }
+.account-readonly strong { padding: 13px; color: #626a77; font-size: 14px; background: #f5f6f8; font-weight: 400; overflow-wrap: anywhere; }
+.account-readonly small { color: #939aa5; font-size: 11px; }
+.account-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; color: #626a77; font-size: 12px; margin: 4px 0 8px; }
+.account-devices { border-top: 1px solid #edf0f4; margin-top: 34px; padding-top: 28px; }
+.account-empty { padding: 70px 24px; text-align: center; background: #fff; }
+.account-empty h1 { font-size: 25px; }
+.account-empty p { color: #626a77; font-size: 14px; margin-bottom: 25px; }
+.account-header :focus-visible, .account-main a:focus-visible, .account-main button:focus-visible, .auth-main a:focus-visible, .auth-main button:focus-visible { outline: 2px solid #2464dc; outline-offset: 3px; }
+@media (max-width: 850px) { .auth-form-panel { padding: 32px; } .auth-story > div { padding-inline: 27px; } .auth-story h1 { font-size: 28px; } .account-settings { grid-template-columns: 180px minmax(0,1fr); } .account-content { padding: 32px; } }
+@media (max-width: 600px) {
+  .auth-main, .account-main { padding-block: 18px 36px; }
+  .auth-layout { grid-template-columns: minmax(0,1fr); min-height: 0; margin: 0; }
+  .auth-story { display: none; }
+  .auth-form-panel { padding: 28px 23px 32px; }
+  .account-settings { grid-template-columns: minmax(0,1fr); }
+  .account-sidebar { border-right: 0; border-bottom: 1px solid #edf0f4; padding: 18px 20px 0; }
+  .account-sidebar > img, .account-sidebar > strong, .account-sidebar > span { display: none; }
+  .account-sidebar nav { margin-top: 0; display: flex; gap: 8px; }
+  .account-sidebar nav a { padding: 12px 19px; border-radius: 3px 3px 0 0; }
+  .account-content { padding: 26px 22px 32px; }
+  .account-content h1, .auth-form-panel h2 { font-size: 25px; }
+  .avatar-presets { gap: 9px; }
+  .avatar-picker img { width: 47px; height: 47px; }
+  .account-trigger > span:first-of-type { max-width: 96px; }
+  .account-entry { gap: 11px; }
+}
+

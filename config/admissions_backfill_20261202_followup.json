@@ -1,0 +1,72 @@
+{
+  "rank_sources": [
+    {
+      "province": "北京",
+      "year": 2026,
+      "track": "综合",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/beijing-2026.json",
+      "pdf": "official_backfill_20261202_followup/beijing-2026.pdf",
+      "expected_rows": 313,
+      "url": "https://www.bjeea.cn/html/gkgz/tzgg/2026/0624/88238.html",
+      "basis": "北京教育考试院同年普通高考总成绩表，含全国性照顾加分。最高档为692分及以上。380分以下每10分合并公布，分数区间及对应累计人数见原表第9、10页。",
+      "prior_rows_sha256": "97b4d1dc8d350d0fa509f726cc8fe0e636f7d564c38f4156f84c086333cf9590"
+    },
+    {
+      "province": "天津",
+      "year": 2025,
+      "track": "综合",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/tianjin-2025.json",
+      "pdf": "official_backfill_20261202_followup/tianjin-2025.pdf",
+      "expected_rows": 381,
+      "url": "https://gaokao.chsi.com.cn/news/file.do?attach=true&hist=false&id=2293390530&method=downFile",
+      "basis": "天津普通高考总成绩分数档，含政策加分。原表覆盖300分及以上，680分及以上合并公布。"
+    },
+    {
+      "province": "吉林",
+      "year": 2025,
+      "track": "历史",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/jilin-h-2025.json",
+      "pdf": "official_backfill_20261202_followup/jilin-h-2025.pdf",
+      "expected_rows": 674,
+      "url": "https://www.jleea.com.cn/site1/xiangqingye/201719/",
+      "basis": "普通类历史科目组，含照顾分。本档人数按原表相邻累计人数差计算；高分空白，不提供673分的独立位次。"
+    },
+    {
+      "province": "吉林",
+      "year": 2025,
+      "track": "物理",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/jilin-p-2025.json",
+      "pdf": "official_backfill_20261202_followup/jilin-p-2025.pdf",
+      "expected_rows": 705,
+      "url": "https://www.jleea.com.cn/site1/xiangqingye/201719/",
+      "basis": "普通类物理科目组，含照顾分。本档人数按原表相邻累计人数差计算；高分空白，不提供704分的独立位次。"
+    },
+    {
+      "province": "江西",
+      "year": 2025,
+      "track": "历史",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/jiangxi-h-2025.json",
+      "pdf": "official_backfill_20261202_followup/jiangxi-h-2025.pdf",
+      "expected_rows": 562,
+      "url": "https://gaokao.chsi.com.cn/news/file.do?attach=true&hist=false&id=2293392943&method=downFile",
+      "basis": "江西省教育考试院2025年普通高考历史类一分一段原表，661分及以上合并公布。"
+    },
+    {
+      "province": "江西",
+      "year": 2025,
+      "track": "物理",
+      "parser": "reviewed_rank",
+      "file": "official_backfill_20261202_followup/jiangxi-p-2025.json",
+      "pdf": "official_backfill_20261202_followup/jiangxi-p-2025.pdf",
+      "expected_rows": 575,
+      "url": "https://gaokao.chsi.com.cn/news/file.do?attach=true&hist=false&id=2293392944&method=downFile",
+      "basis": "江西省教育考试院2025年普通高考物理类一分一段原表，676分及以上合并公布。"
+    }
+  ],
+  "line_sources": []
+}

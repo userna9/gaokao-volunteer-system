@@ -1,0 +1,219 @@
+/* 海峡志愿：白瓷、浅雾与海峡蓝。图片保留原色，只在文字区域做轻遮罩。 */
+:root {
+  --ds-mist: #f6f8fb;
+  --ds-warm: #f7f9fc;
+  --ds-surface: #fff;
+  --ds-surface-subtle: #f7f9fc;
+  --ds-surface-muted: #edf3f8;
+  --ds-border: #dfe8f1;
+  --ds-brand: #2468d9;
+  --ds-brand-hover: #1854b5;
+  --ds-ink: #172b42;
+  --ds-ink-2: #405970;
+  --ds-ink-3: #647b91;
+}
+html, body, .portal-app, .portal-app[data-page-mode="dark-ai"] {
+  background: #f6f8fb !important;
+  color: #172b42 !important;
+  color-scheme: light;
+}
+html[data-cine] body, html[data-cine] .portal-app { background: #f6f8fb !important; }
+
+/* 浅色导航与浮层，文字和图标随表面一起切换。 */
+.portal-app .portal-header,
+html[data-cine] .portal-app .portal-header,
+html[data-cine][data-cine-scrolled] .portal-app .portal-header {
+  background: rgba(255,255,255,.9) !important;
+  border-bottom: 1px solid rgba(115,145,170,.18) !important;
+  box-shadow: 0 4px 24px rgba(39,68,95,.06) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+}
+.portal-app .brand-copy strong, html[data-cine] .portal-app .brand-copy strong { color:#172b42 !important; text-shadow:none !important; }
+.portal-app .brand-copy small, html[data-cine] .portal-app .brand-copy small { color:#71879a !important; text-shadow:none !important; }
+@media(min-width:901px) {
+  html[data-cine] .portal-app .portal-nav, .portal-app .portal-nav { background:rgba(247,250,253,.95) !important; border-color:rgba(255,255,255,.95) !important; box-shadow:inset 0 1px #fff,0 5px 20px rgba(38,70,96,.12) !important; }
+  html[data-cine] .portal-app .portal-nav>a, html[data-cine] .portal-app .column-trigger,
+  .portal-app .portal-nav>a, .portal-app .column-trigger { color:#344f68 !important; text-shadow:none !important; }
+  html[data-cine] .portal-app .portal-nav>a:hover, html[data-cine] .portal-app .column-trigger:hover,
+  html[data-cine] .portal-app .portal-nav .selected, html[data-cine] .portal-app .column-trigger.selected,
+  .portal-app .portal-nav>a:hover, .portal-app .column-trigger:hover,
+  .portal-app .portal-nav>a.selected, .portal-app .column-trigger.selected { color:#155b9d !important; background:rgba(125,182,226,.19) !important; }
+}
+.portal-app .portal-search, html[data-cine] .portal-app .portal-search { background:#f5f8fb !important; border-color:#dce6ee !important; }
+.portal-app .portal-search input, html[data-cine] .portal-app .portal-search input { color:#233e57 !important; }
+.portal-app .portal-search input::placeholder, html[data-cine] .portal-app .portal-search input::placeholder { color:#8193a5 !important; }
+.portal-app .portal-search button, html[data-cine] .portal-app .portal-search button { color:#56718c !important; }
+.portal-app .account-loading, .portal-app .account-trigger,
+html[data-cine] .portal-app .account-trigger { color:#27445e !important; }
+.portal-app .account-trigger, html[data-cine] .portal-app .account-trigger,
+.portal-app .account-entry a:first-of-type, html[data-cine] .portal-app .account-entry a:first-of-type {
+  background:#f6f9fc !important; border-color:#dce6ee !important; color:#27445e !important;
+}
+.portal-app .account-entry a:last-of-type, html[data-cine] .portal-app .account-entry a:last-of-type { background:#2468d9 !important; color:#fff !important; }
+.portal-app .account-dropdown { background:rgba(255,255,255,.97) !important; border-color:#dce7f0 !important; color:#1d3851 !important; box-shadow:0 22px 50px rgba(35,65,90,.17) !important; }
+.portal-app .account-preview { border-color:#e6edf3 !important; }
+.portal-app .account-preview strong, .portal-app .account-dropdown>a { color:#203b55 !important; }
+.portal-app .account-preview small, .portal-app .account-dropdown>a>span { color:#687f94 !important; }
+.portal-app .account-dropdown>a:hover { background:#eff5fa !important; }
+.portal-app .nav-popover { background:rgba(247,251,254,.96) !important; border-color:rgba(255,255,255,.95) !important; box-shadow:inset 0 1px #fff,0 20px 52px rgba(35,65,90,.2) !important; }
+.portal-app .popover-caption { color:#627b92 !important; border-color:#e0eaf2 !important; }
+.portal-app .popover-caption::before { background:#82b7e5 !important; box-shadow:none !important; }
+.portal-app .popover-link, .portal-app .popover-copy strong { color:#1c3852 !important; }
+.portal-app .popover-copy small { color:#667e94 !important; }
+.portal-app .popover-link:hover, .portal-app .popover-link.is-active, .portal-app .popover-link:focus-visible { background:#eaf3fa !important; border-color:#dbeaf5 !important; }
+.portal-app .popover-icon { background:#e8f2f9 !important; border-color:#d8e8f4 !important; color:#3979ac !important; box-shadow:none !important; }
+.portal-app .explore-popover { background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(235,245,252,.96)) !important; }
+.portal-app .inner-mobile-burger, .cine-burger { background:#f1f6fa !important; border-color:#dce7ef !important; color:#27445e !important; }
+@media(max-width:900px) {
+  html[data-cine] .portal-app .portal-nav, html:not([data-cine]) .portal-app .portal-nav {
+    background:rgba(249,252,254,.98) !important; border-color:#dce7f0 !important; color:#27445e !important;
+  }
+  html[data-cine] .portal-app .portal-nav > a, html[data-cine] .portal-app .column-trigger,
+  html:not([data-cine]) .portal-app .portal-nav > a, html:not([data-cine]) .portal-app .column-trigger { color:#27445e !important; text-shadow:none !important; }
+  html[data-cine] .portal-app .portal-nav .selected,
+  html[data-cine] .portal-app .column-trigger.selected { color:#155b9d !important; background:#e5f0f9 !important; }
+  .portal-app .mobile-drawer-search input { background:#fff !important; color:#23415b !important; border-color:#dbe6ef !important; }
+}
+.portal-footer { background:#fff !important; border-color:#e4ebf1 !important; color:#687f92 !important; }
+.portal-footer a { color:#193a56 !important; }
+.portal-footer p, .portal-footer span { color:#687f92 !important; }
+
+/* 首页：保留海报原色，仅在文字附近使用渐变保证可读性。 */
+.cine-root { background:#fff !important; }
+.cine-hero-scrim {
+  background:linear-gradient(90deg,rgba(9,22,37,.58) 0%,rgba(9,22,37,.40) 28%,rgba(9,22,37,.12) 51%,transparent 75%) !important;
+}
+.cine-hero-media::after { background:none !important; mix-blend-mode:normal !important; }
+.cine-eyebrow { color:#d9eaff !important; text-shadow:0 1px 10px rgba(0,0,0,.45); }
+.cine-title { color:#fff !important; text-shadow:0 2px 16px rgba(0,0,0,.5) !important; }
+.cine-sub { color:#f5f9fd !important; text-shadow:0 1px 10px rgba(0,0,0,.65); }
+.cine-hero-foot { color:#f5f9fd !important; text-shadow:0 1px 8px rgba(0,0,0,.65); }
+/* 首屏按钮：透出校园背景，靠高光边缘和轻微模糊表现玻璃质感。 */
+.cine-hero .cine-btn {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.045));
+  border: 1px solid rgba(255,255,255,.42);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38),
+              inset 0 -1px 0 rgba(255,255,255,.06),
+              0 8px 24px rgba(6,20,34,.16);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  text-shadow: 0 1px 8px rgba(0,0,0,.32);
+}
+.cine-hero .cine-btn-primary {
+  background: linear-gradient(135deg, rgba(127,180,255,.22), rgba(167,155,255,.10));
+  border-color: rgba(220,236,255,.58);
+}
+@media (hover: hover) {
+  .cine-hero .cine-btn:hover {
+    background: linear-gradient(135deg, rgba(255,255,255,.23), rgba(255,255,255,.10));
+    border-color: rgba(255,255,255,.72);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.52),
+                inset 0 -1px 0 rgba(255,255,255,.08),
+                0 10px 28px rgba(6,20,34,.20);
+  }
+  .cine-hero .cine-btn-primary:hover {
+    background: linear-gradient(135deg, rgba(127,180,255,.30), rgba(167,155,255,.16));
+  }
+}
+.cine-hero .cine-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.cine-hero .cine-btn:active { transform: translateY(0) scale(.975); }
+@media (prefers-reduced-motion: reduce) {
+  .cine-hero .cine-btn:hover, .cine-hero .cine-btn:active { transform: none; }
+}
+.cine-tile::after { background:linear-gradient(180deg,rgba(14,36,57,.04) 15%,rgba(14,36,57,.2) 50%,rgba(10,28,45,.74) 100%) !important; }
+.cine-ai { background:#f5f9fc !important; color:#173550 !important; }
+.cine-ai-media img { opacity:.12 !important; filter:saturate(1) !important; }
+.cine-ai-media::after { background:linear-gradient(90deg,rgba(248,251,254,.96),rgba(247,251,254,.74)) !important; }
+.cine-ai .cine-h2, .cine-glass h3, .cine-ai-item strong { color:#193a56 !important; }
+.cine-ai .cine-lead, .cine-glass p, .cine-ai-item p { color:#526c82 !important; }
+.cine-glass { background:rgba(255,255,255,.85) !important; border-color:#fff !important; box-shadow:0 16px 42px rgba(38,79,112,.1) !important; }
+.cine-input, .cine-ai-item { background:rgba(255,255,255,.8) !important; border-color:#dfebf3 !important; }
+.cine-input span { color:#6a8094 !important; }
+.cine-ai-num { background:#e5f1fb !important; color:#296caa !important; }
+.cine-future { background:#eef5fa !important; }
+.cine-future-media img { opacity:.5 !important; filter:none !important; }
+.cine-future-media::after { background:radial-gradient(ellipse 70% 80% at 50% 48%,rgba(249,252,254,.9),rgba(244,250,253,.58) 72%,rgba(235,245,250,.35)) !important; }
+.cine-future h2 { color:#173550 !important; text-shadow:none !important; }
+.cine-future p { color:#466278 !important; }
+.cine-future .cine-btn-ghost { background:rgba(255,255,255,.85) !important; color:#245276 !important; border-color:#d6e6f1 !important; }
+
+/* 内页封面与校园照片，左侧渐变保证搜索和标题可读。 */
+.portal-app .inner-page-hero { background:#f1f7fb !important; color:#173550 !important; border-color:#e0eaf1 !important; }
+.portal-app .inner-page-hero.visual-schools,
+.portal-app .inner-page-hero.visual-specials,
+.portal-app .inner-page-hero.visual-popular-cities {
+  background-image:linear-gradient(90deg,rgba(250,252,254,.98),rgba(248,251,254,.94) 32%,rgba(243,249,253,.65) 57%,rgba(237,246,251,.12) 100%),var(--hero-image) !important;
+  background-size:cover !important; background-position:center,center 53% !important;
+}
+.portal-app .hero-ambient { opacity:.12 !important; }
+.portal-app .inner-breadcrumb, .portal-app .inner-breadcrumb a { color:#5f7990 !important; }
+.portal-app .inner-breadcrumb .is-current, .portal-app .inner-hero-copy h1 { color:#173550 !important; }
+.portal-app .inner-hero-copy p { color:#48667e !important; }
+.portal-app .inner-eyebrow { color:#347db4 !important; }
+.portal-app .inner-hero-search, .portal-app .inner-hero-search:focus-within { background:rgba(255,255,255,.88) !important; border-color:#d8e6f0 !important; box-shadow:0 8px 25px rgba(42,79,107,.1) !important; }
+.portal-app .inner-hero-search input { color:#24445e !important; }
+.portal-app .inner-hero-search input::placeholder { color:#7890a4 !important; }
+.portal-app .inner-hero-search .search-icon { stroke:#718da2 !important; }
+.portal-app .inner-hero-search .clear-btn { background:#e7f0f6 !important; color:#315b7e !important; }
+.portal-app .hero-photo-credit, .portal-app .hero-photo-credit:hover { color:#264c68 !important; text-shadow:0 1px 3px #fff !important; }
+.portal-app .city-photo-scrim { background:linear-gradient(180deg,rgba(14,35,54,.12),transparent 35%,rgba(14,35,54,.68)) !important; }
+.portal-app .region-pill.active { background:#e5f1fb !important; border-color:#cfe3f2 !important; color:#175c99 !important; }
+.sp-banner-scrim { background:linear-gradient(180deg,rgba(16,37,57,.12),rgba(16,37,57,.08) 35%,rgba(16,37,57,.66) 100%) !important; }
+.portal-app .mentor-tag, .portal-app .pillar-step { background:#f0f6fa !important; border-color:#e0ebf1 !important; color:#526d84 !important; }
+.portal-app .visual-scrim { background:linear-gradient(180deg,rgba(247,251,254,.46),rgba(247,251,254,.3) 35%,rgba(247,251,254,.95) 100%) !important; }
+.portal-app .visual-brand { background:rgba(255,255,255,.86) !important; border-color:rgba(255,255,255,.95) !important; color:#285578 !important; }
+.portal-app .visual-eyebrow { color:#3779ab !important; }
+.portal-app .visual-bottom h1 { color:#183b58 !important; }
+.portal-app .visual-lead, .portal-app .visual-pillars li { color:#47677f !important; }
+.portal-app .visual-pillars { border-color:#dbe9f2 !important; }
+
+/* AI 工作台和小助手：深色原样式同步转为浅色，保留蓝色交互状态。 */
+.portal-app .ai-workbench { background:#f6f9fc !important; color:#1b354d !important; }
+.portal-app .ai-rail-left, .portal-app .right-card, .portal-app .ai-center-stage,
+.portal-app .gate-card, .portal-app .assistant-panel { background:#fff !important; border-color:#e0eaf2 !important; color:#1b354d !important; box-shadow:0 12px 36px rgba(42,75,102,.08) !important; }
+.portal-app .stage-header, .portal-app .assistant-panel-heading { background:#f9fcfe !important; border-color:#e5edf3 !important; }
+.portal-app .rail-brand strong, .portal-app .identity-copy strong, .portal-app .gate-card h2,
+.portal-app .welcome-hero h1, .portal-app .right-card h2, .portal-app .right-card h3,
+.portal-app .right-card strong, .portal-app .tool-copy strong, .portal-app .starter-card strong,
+.portal-app .assistant-heading-copy { color:#1b354d !important; }
+.portal-app .history-heading, .portal-app .history-item, .portal-app .history-empty, .portal-app .history-guest-hint,
+.portal-app .back-home-link, .portal-app .identity-copy span, .portal-app .gate-card p,
+.portal-app .gate-register, .portal-app .welcome-hero p, .portal-app .right-card p,
+.portal-app .tool-copy small, .portal-app .composer-hint, .portal-app .composer-footnote,
+.portal-app .stage-state, .portal-app .assistant-heading-copy small { color:#5e7890 !important; }
+.portal-app .history-section, .portal-app .rail-footer { border-color:#e6edf3 !important; }
+.portal-app .model-status-pill, .portal-app .history-guest-hint, .portal-app .history-empty,
+.portal-app .starter-card, .portal-app .tool-link-item, .portal-app .stage-chip-btn,
+.portal-app .stage-history-drawer, .portal-app .source-item { background:#f6f9fc !important; border-color:#e1ebf3 !important; color:#294963 !important; }
+.portal-app .model-status-pill.is-ready { background:#edf9f5 !important; color:#087451 !important; }
+.portal-app .history-item.is-active, .portal-app .history-item:hover { background:#eaf3fb !important; color:#1c5d99 !important; }
+.portal-app .turn-bubble { background:#f3f7fa !important; color:#203d56 !important; border-color:#e1eaf1 !important; }
+.portal-app .chat-turn.is-user .turn-bubble { background:#e8f2fc !important; color:#1e4e78 !important; border-color:#d5e9f8 !important; }
+.portal-app .turn-role, .portal-app .source-item small { color:#617e95 !important; }
+.portal-app .chat-turn.is-assistant .turn-role, .portal-app .source-item a,
+.portal-app .turn-sources summary, .portal-app .chat-streaming-indicator,
+.portal-app .gate-register a, .portal-app .starter-head span, .portal-app .tool-arrow { color:#2468ad !important; }
+.portal-app .turn-sources { border-color:#dfe9f1 !important; }
+.portal-app .stage-composer-zone { background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%) !important; }
+.portal-app .composer-glass { background:rgba(248,251,254,.95) !important; border:1px solid #d9e7f1 !important; color:#203d56 !important; box-shadow:0 8px 28px rgba(42,75,102,.08) !important; }
+.portal-app .composer-glass textarea { color:#203d56 !important; }
+.portal-app .composer-glass textarea::placeholder { color:#8297aa !important; }
+.portal-app .composer-error { background:#fff1f2 !important; border-color:#fecdd3 !important; color:#a11d40 !important; }
+.portal-app .composer-footnote.is-warn, .portal-app .turn-cutoff { color:#a46113 !important; }
+.portal-app .assistant-launcher-label { background:rgba(255,255,255,.94) !important; color:#245276 !important; border-color:#cfe3f1 !important; box-shadow:0 8px 24px rgba(42,75,102,.15) !important; }
+.portal-app .assistant-close { background:#eef5fa !important; border-color:#dbe8f1 !important; color:#355b79 !important; }
+@media(max-width:768px) {
+  .cine-hero-scrim { background:linear-gradient(0deg,rgba(9,22,37,.62) 0%,rgba(9,22,37,.38) 45%,rgba(9,22,37,.04) 82%) !important; }
+  .portal-app .inner-page-hero.visual-schools,.portal-app .inner-page-hero.visual-specials,.portal-app .inner-page-hero.visual-popular-cities { background-image:linear-gradient(90deg,rgba(250,252,254,.97),rgba(247,251,254,.78)),var(--hero-image) !important; }
+}
+
+.cine-tile.cine-tile-e::after { background:linear-gradient(180deg,#081a2908 5%,#081a2960 40%,#081a29ed 100%) !important; }
+.cine-tile-e :is(h3,p) { text-shadow:0 1px 8px #081a29; }
+.site-explanation { max-width: 48rem; margin-block: clamp(40px, 7vw, 100px); }
+.site-explanation p { line-height: 1.7; }
+.site-explanation h2 { margin-block-start: 1.6em; }

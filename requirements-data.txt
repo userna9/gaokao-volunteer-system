@@ -1,0 +1,5 @@
+# Optional offline import dependencies. Existing FastAPI serves the read-only data APIs.
+xlrd==2.0.2
+pdfplumber==0.11.9
+pypdf==6.10.0
+beautifulsoup4==4.15.0

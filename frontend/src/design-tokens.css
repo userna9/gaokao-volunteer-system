@@ -1,0 +1,524 @@
+/* ════════════════════════════════════════════════════════════════════
+   HAIXIA VOLUNTEER · UNIFIED DESIGN SYSTEM (Phase 2)
+   Cinematic Campus Design Tokens + Three Coordinated Page Modes:
+   01 · cinematic        — 沉浸式展示（首页、院校详情、热门城市、名师介绍）
+   02 · light-workspace  — 浅色数据工作台（院校库、专业库、录取、一分一段、冲稳保等）
+   03 · dark-ai          — 深色科技工作台（AI 智能分析）
+   ════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── 核心深色表面 ── */
+  --ds-void: #05070C;
+  --ds-navy: #0B1220;
+  --ds-navy-2: #111D33;
+  --ds-navy-3: #182947;
+
+  /* ── 浅色工作台表面 ── */
+  --ds-mist: #F4F6FA;
+  --ds-warm: #F8F7F4;
+  --ds-surface: #FFFFFF;
+  --ds-surface-subtle: #F8FAFC;
+  --ds-surface-muted: #EEF2F7;
+
+  /* ── 边框与分割线 ── */
+  --ds-border: #E2E8F0;
+  --ds-border-soft: #EDF1F7;
+  --ds-border-strong: #CBD5E1;
+  --ds-border-dark: rgba(255, 255, 255, 0.10);
+  --ds-border-dark-strong: rgba(255, 255, 255, 0.18);
+
+  /* ── 品牌主色与语义色 ── */
+  --ds-brand: #2563EB;
+  --ds-brand-hover: #1D4ED8;
+  --ds-brand-deep: #1E40AF;
+  --ds-brand-soft: #EFF6FF;
+  --ds-brand-border: #BFDBFE;
+  --ds-sky: #6FA8FF;
+  --ds-violet: #7C5CFF;
+  --ds-gold: #D4B475;
+
+  --ds-rush: #E11D48;
+  --ds-rush-bg: #FFF1F2;
+  --ds-rush-border: #FECDD3;
+
+  --ds-stable: #2563EB;
+  --ds-stable-bg: #EFF6FF;
+  --ds-stable-border: #BFDBFE;
+
+  --ds-safe: #059669;
+  --ds-safe-bg: #ECFDF5;
+  --ds-safe-border: #A7F3D0;
+
+  --ds-warn: #D97706;
+  --ds-warn-bg: #FFFBEB;
+  --ds-warn-border: #FDE68A;
+
+  /* ── 文本层级 ── */
+  --ds-ink: #0F172A;
+  --ds-ink-2: #334155;
+  --ds-ink-3: #64748B;
+  --ds-ink-muted: #94A3B8;
+
+  --ds-text-dark: #F1F5F9;
+  --ds-text-dark-2: rgba(241, 245, 249, 0.70);
+  --ds-text-dark-3: rgba(241, 245, 249, 0.46);
+
+  /* ── 尺寸、圆角与间距规范 ── */
+  --ds-r-xs: 8px;
+  --ds-r-sm: 12px;
+  --ds-r-md: 18px;
+  --ds-r-lg: 24px;
+  --ds-nav-h: 72px;
+  --ds-control-h: 46px;
+  --ds-control-sm-h: 38px;
+  --ds-container: min(1360px, calc(100% - 64px));
+  --ds-container-wide: min(1440px, calc(100% - 64px));
+
+  /* ── 阴影系统 ── */
+  --ds-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ds-shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --ds-shadow-md: 0 14px 34px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --ds-shadow-lg: 0 24px 60px rgba(7, 12, 24, 0.24);
+
+  /* ── 动画曲线 ── */
+  --ds-ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --ds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-dur-fast: 180ms;
+  --ds-dur: 240ms;
+  --ds-dur-slow: 360ms;
+
+  /* 兼容旧局部样式变量 */
+  --ink: var(--ds-ink);
+  --ink-soft: var(--ds-ink-2);
+  --paper: var(--ds-mist);
+  --paper-2: var(--ds-surface-muted);
+  --line: var(--ds-border);
+  --slate: var(--ds-ink-3);
+  --stable: var(--ds-brand);
+  --rush: var(--ds-rush);
+  --safe: var(--ds-safe);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --ds-container: calc(100% - 32px);
+    --ds-container-wide: calc(100% - 32px);
+    --ds-nav-h: 64px;
+    --ds-control-h: 44px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   1. 全局外壳与三种协调页面模式
+   ══════════════════════════════════════════════════════════════════ */
+html, body {
+  background: var(--ds-mist);
+  color: var(--ds-ink);
+  font-family: "Inter", "PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.portal-app {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-mist);
+  color: var(--ds-ink);
+}
+
+.portal-app[data-page-mode="light-workspace"] {
+  background: var(--ds-mist);
+  color: var(--ds-ink);
+}
+
+.portal-app[data-page-mode="cinematic"] {
+  background: var(--ds-mist);
+  color: var(--ds-ink);
+}
+
+.portal-app[data-page-mode="cinematic"][data-view="mentor"] {
+  background: var(--ds-warm);
+}
+
+.portal-app[data-page-mode="dark-ai"] {
+  background: var(--ds-void);
+  color: var(--ds-text-dark);
+  color-scheme: dark;
+}
+
+.portal-width {
+  width: var(--ds-container);
+  margin-inline: auto;
+}
+
+.portal-main-shell {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 键盘焦点无障碍统一样式 */
+.portal-app :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ds-brand);
+  outline-offset: 2px;
+}
+.portal-app[data-page-mode="dark-ai"] :is(a, button, input, select, textarea, summary):focus-visible,
+.portal-header :is(a, button, input):focus-visible {
+  outline: 2px solid var(--ds-sky);
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   2. 通用表单控件与按钮规范（46px 高度 / 12px 圆角）
+   ══════════════════════════════════════════════════════════════════ */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--ds-control-h);
+  padding: 0 20px;
+  border-radius: var(--ds-r-sm);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--ds-dur-fast) var(--ds-ease),
+    border-color var(--ds-dur-fast) var(--ds-ease),
+    color var(--ds-dur-fast) var(--ds-ease),
+    box-shadow var(--ds-dur-fast) var(--ds-ease),
+    transform var(--ds-dur-fast) var(--ds-ease);
+}
+.ds-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.ds-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.ds-btn-sm {
+  height: var(--ds-control-sm-h);
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.ds-btn-primary {
+  background: var(--ds-brand);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.24);
+}
+.ds-btn-primary:hover:not(:disabled) {
+  background: var(--ds-brand-hover);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
+}
+
+.ds-btn-secondary {
+  background: var(--ds-surface);
+  border-color: var(--ds-border);
+  color: var(--ds-ink-2);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-btn-secondary:hover:not(:disabled) {
+  border-color: var(--ds-brand-border);
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand);
+}
+
+.ds-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ds-ink-2);
+}
+.ds-btn-ghost:hover:not(:disabled) {
+  background: var(--ds-surface-muted);
+  color: var(--ds-ink);
+}
+
+.ds-input,
+.ds-select,
+.ds-textarea {
+  width: 100%;
+  min-width: 0;
+  height: var(--ds-control-h);
+  padding: 0 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-sm);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 14px;
+  transition: border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
+}
+.ds-textarea {
+  height: auto;
+  min-height: 112px;
+  padding: 12px 14px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.ds-input::placeholder,
+.ds-textarea::placeholder {
+  color: var(--ds-ink-muted);
+}
+.ds-input:hover:not(:disabled),
+.ds-select:hover:not(:disabled),
+.ds-textarea:hover:not(:disabled) {
+  border-color: var(--ds-border-strong);
+}
+.ds-input:focus,
+.ds-select:focus,
+.ds-textarea:focus {
+  outline: none;
+  border-color: var(--ds-brand);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.ds-field > span,
+.ds-field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-ink-2);
+  letter-spacing: 0.01em;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   3. 通用卡片、徽章、分段导航与数据状态提示
+   ══════════════════════════════════════════════════════════════════ */
+.ds-card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-subtle);
+  color: var(--ds-ink-2);
+  white-space: nowrap;
+}
+.ds-badge-brand {
+  background: var(--ds-brand-soft);
+  border-color: var(--ds-brand-border);
+  color: var(--ds-brand);
+}
+.ds-badge-rush {
+  background: var(--ds-rush-bg);
+  border-color: var(--ds-rush-border);
+  color: var(--ds-rush);
+}
+.ds-badge-safe {
+  background: var(--ds-safe-bg);
+  border-color: var(--ds-safe-border);
+  color: var(--ds-safe);
+}
+.ds-badge-warn {
+  background: var(--ds-warn-bg);
+  border-color: var(--ds-warn-border);
+  color: var(--ds-warn);
+}
+.ds-badge-navy {
+  background: #EFF4FF;
+  border-color: #C7D7FE;
+  color: #1E3A8A;
+}
+
+.ds-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ds-surface-muted);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-sm);
+}
+.ds-segmented button {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ds-ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
+}
+.ds-segmented button:hover:not(.active) {
+  color: var(--ds-ink);
+}
+.ds-segmented button.active {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.ds-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+.ds-kpi-card {
+  padding: 20px 22px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-kpi-card span {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-ink-3);
+}
+.ds-kpi-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ds-kpi-card small {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ds-ink-muted);
+}
+
+.ds-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--ds-r-sm);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  color: var(--ds-ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.ds-notice-info {
+  background: #F8FAFF;
+  border-color: #DBEAFE;
+  color: #1E3A8A;
+}
+.ds-notice-error {
+  background: var(--ds-rush-bg);
+  border-color: var(--ds-rush-border);
+  color: #9F1239;
+}
+
+.ds-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   4. 全站统一深色页脚（与导航和首页第五幕自然衔接）
+   ══════════════════════════════════════════════════════════════════ */
+.portal-footer {
+  margin-top: auto;
+  background: #070B14;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(226, 232, 240, 0.62);
+  padding: 36px 0;
+  font-size: 13px;
+}
+.portal-footer > .portal-width {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+.portal-footer a {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.portal-footer a:hover {
+  color: var(--ds-sky);
+}
+.portal-footer p {
+  margin: 0;
+  flex: 1 1 380px;
+  line-height: 1.75;
+  color: rgba(226, 232, 240, 0.56);
+}
+.portal-footer span {
+  color: rgba(226, 232, 240, 0.42);
+  font-size: 12.5px;
+}
+
+/* 登录成功顶部横幅 */
+.auth-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 18px;
+  border-radius: var(--ds-r-sm);
+  background: var(--ds-safe-bg);
+  border: 1px solid var(--ds-safe-border);
+  color: var(--ds-safe);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.auth-banner.is-home-floating {
+  position: fixed;
+  top: calc(var(--ds-nav-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  margin-top: 0;
+  background: rgba(6, 78, 59, 0.88);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #ECFDF5;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+.auth-banner button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-btn,
+  .ds-input,
+  .ds-select,
+  .ds-textarea,
+  .ds-segmented button {
+    transition: none !important;
+  }
+}

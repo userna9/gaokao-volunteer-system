@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: gaokao-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: gaokao_dev_2026
+      MYSQL_DATABASE: gaokao
+      TZ: Asia/Shanghai
+    ports:
+      - "3307:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - gaokao_mysql_data:/var/lib/mysql
+      - ./database/legacy_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pgaokao_dev_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  gaokao_mysql_data:

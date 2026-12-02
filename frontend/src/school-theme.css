@@ -1,0 +1,77 @@
+/* 院校探索：深海军蓝与鎏金作框架，资料区域保留清晰的浅蓝底色。 */
+.portal-app:has(.school-theme) {
+  background: radial-gradient(ellipse at 82% 8%, #bdd5ef 0, transparent 38%), linear-gradient(155deg, #e4eef8 0%, #f1f5fb 52%, #e6eef8 100%);
+}
+.portal-app .school-theme { color: #173757; }
+.school-theme .portal-breadcrumb, .school-theme .portal-breadcrumb a { color: #597591; }
+.school-catalog-theme > .query-heading {
+  position: relative; overflow: hidden; padding: 30px 34px; margin: 20px 0 22px;
+  border: 1px solid #d6b976; border-radius: 14px;
+  background: radial-gradient(circle at 85% 27%, #f8e4a6 0 1px, transparent 3px), radial-gradient(circle at 74% 64%, #d3eaff 0 1px, transparent 3px), radial-gradient(ellipse at 84% 12%, #567eaa70, transparent 40%), linear-gradient(115deg, #102440, #244a70);
+  box-shadow: 0 12px 25px #1c3d6020, inset 0 1px #ffffff24;
+}
+.school-catalog-theme > .query-heading::after {
+  content: '✧'; position: absolute; right: 8%; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 78px; height: 78px; border: 1px solid #f0d59577;
+  border-radius: 50%; color: #f8dda0; font-size: 39px; text-shadow: 0 0 16px #f5d28399;
+}
+.school-catalog-theme > .query-heading h1 { color: #fff7e7; font-weight: 700; }
+.school-catalog-theme > .query-heading p { color: #c7dcf1; margin-top: 9px; }
+.school-catalog-theme .notice { background: #dce9f7; border-color: #c1d4e7; border-left-color: #c2a15b; color: #405e7c; }
+.school-catalog-theme .data-filters {
+  background: linear-gradient(135deg, #f2f7fc, #e6f0fa); border: 1px solid #c8d9eb;
+  box-shadow: 0 8px 22px #294b6e10;
+}
+.school-catalog-theme .data-filters label { color: #466482; }
+.school-catalog-theme .data-filters :is(input:not([type=checkbox]), select) { border-color: #bdcfe1; background: #f9fcff; }
+.school-catalog-theme .data-filters .primary { background: #173b64; border-color: #173b64; color: #fff; }
+.school-catalog-theme .data-filters .primary:hover { background: #285781; }
+.school-catalog-theme .result-caption { color: #214568; }
+.portal-app .school-catalog-theme .school-card {
+  background: linear-gradient(110deg, #f6faff, #e8f2fb); border: 1px solid #cadced;
+  border-left: 3px solid #c5a56b; box-shadow: 0 8px 20px #1f446610;
+}
+.portal-app .school-catalog-theme .school-card:hover { border-color: #bda065; box-shadow: 0 10px 24px #1e466b20; }
+.portal-app .school-catalog-theme .school-tags > span { background: #dceaf6; color: #3b607f; }
+.portal-app .school-catalog-theme .school-tags .school-tag-featured { background: #f4e8cd; color: #785b24; }
+.portal-app .school-catalog-theme .school-card-actions button { background: #f5f9fd; border-color: #c2d6e9; }
+.portal-app .school-catalog-theme .school-card-actions .school-detail-button { background: #204d7a; border-color: #204d7a; color: white; }
+.portal-app .school-catalog-theme .school-card-actions button:hover { border-color: #b99556; background: #e4effa; }
+.portal-app .school-catalog-theme .school-card-actions .school-detail-button:hover { background: #173b64; color: white; }
+
+.school-detail-theme .sp-heading {
+  padding: 26px 30px; border: 1px solid #c6a96a; border-radius: 14px;
+  background: radial-gradient(circle at 84% 22%, #e2bd704d 0, transparent 24%), linear-gradient(115deg, #10253f, #254c70);
+  box-shadow: 0 12px 28px #15375625;
+}
+.school-detail-theme .sp-heading h1 { color: #fff6e1; }
+.school-detail-theme .sp-heading .sp-eyebrow { color: #e3c98e; }
+.school-detail-theme .sp-heading .sp-location { color: #d6e5f5; }
+.school-detail-theme .sp-heading .sp-tags span { background: #f5e1ae1c; border-color: #e8cb8b7a; color: #ffedc3; }
+.school-detail-theme .sp-heading-actions button { background: #edf5fc14; border-color: #c5d8e175; color: #edf6ff; }
+.school-detail-theme .sp-heading-actions button:hover { background: #e6f3ff28; }
+.school-detail-theme .sp-heading-actions .sp-primary { background: #ead49e; border-color: #ead49e; color: #183856; }
+.school-detail-theme .sp-heading-actions .sp-primary:hover { background: #f9e6b8; }
+.school-detail-theme .sp-back button { color: #365d84; }
+.school-detail-theme .sp-hero { background: #e8f2fb; border-color: #c6d9eb; box-shadow: 0 10px 24px #1f456719; }
+.school-detail-theme .sp-hero-info { background: linear-gradient(145deg, #eff6fc, #dceaf7); }
+.school-detail-theme .sp-facts { border-color: #bfd3e6; }
+.school-detail-theme .sp-facts span, .school-detail-theme .sp-contacts > div > span:first-child { color: #58738f; }
+.school-detail-theme .sp-tabs { background: #173b60; border: 1px solid #c4a86f; border-radius: 10px; padding: 3px 8px 0; }
+.school-detail-theme .sp-tabs button { color: #d7e6f5; }
+.school-detail-theme .sp-tabs button.active { color: #ffdf96; border-color: #e6c77f; }
+.school-detail-theme .sp-tabs small { color: #bdd1e6; }
+.school-detail-theme .sp-card, .school-detail-theme .school-intro, .school-detail-theme .sp-main-content > .panel {
+  background: #f1f7fd; border-color: #cfdfed; box-shadow: 0 7px 20px #1e456710;
+}
+.school-detail-theme .sp-section-title h2, .school-detail-theme .sp-sidebar h2 { color: #173e64; }
+.school-detail-theme .sp-section-title .sp-eyebrow, .school-detail-theme .sp-sidebar .sp-eyebrow { color: #9a7739; }
+.school-detail-theme .sp-explore { background: #dfedf9; }
+.school-detail-theme .sp-empty, .school-detail-theme .sp-job-grid > div { background: #e6f0fa; }
+.school-theme :is(a, button, input, select, summary):focus-visible { outline: 3px solid #c49a47; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .school-catalog-theme > .query-heading { padding: 24px 22px; }
+  .school-catalog-theme > .query-heading::after { width: 55px; height: 55px; right: 7%; font-size: 29px; }
+  .school-detail-theme .sp-heading { padding: 22px; }
+  .school-detail-theme .sp-heading-actions { justify-content: flex-start; }
+}

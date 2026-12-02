@@ -1,0 +1,103 @@
+/* 星河紫：只调整视觉色彩，保留各页面现有结构与状态含义。 */
+:root {
+  --ink: #292348;
+  --ink-soft: #49405f;
+  --paper: #f3f1fa;
+  --paper-2: #f1eef9;
+  --paper-3: #e4def2;
+  --line: #e4dff0;
+  --slate: #716987;
+}
+.portal-app { background: #f3f1fa; color: #292348; }
+.portal-app .utility-bar { background: #211e35; color: #d3cee5; }
+.portal-app .portal-header { background: #292542; }
+.portal-app .portal-brand { color: #fff; }
+.portal-app .brand-copy small { color: #c8c0dd; }
+.portal-app .portal-nav > a, .portal-app .column-trigger { color: #f1eefb; }
+.portal-app .portal-nav > a:hover, .portal-app .column-trigger:hover, .portal-app .portal-nav .selected { color: #d5c5ff; }
+.portal-app .portal-search { border-color: #cfc8e4; }
+.portal-app .portal-search:focus-within { border-color: #ae98f1; }
+.portal-app .portal-search input, .portal-app .portal-search button { color: #393151; background: #faf9ff; }
+.portal-app .portal-search button:hover { color: #6047b2; background: #eee9fa; }
+.portal-app .column-dropdown { background: #fff; border-color: #e8e3f2; }
+.portal-app .dropdown-intro { border-color: #e8e3f2; }
+.portal-app .dropdown-intro > strong, .portal-app .dropdown-tools a { color: #302947; }
+.portal-app .dropdown-intro p, .portal-app .dropdown-tools small { color: #716987; }
+.portal-app .dropdown-tools a:hover { background: #f2eefb; color: #58409f; }
+.portal-app .tool-monogram { background: #eee8fb; color: #6047b2; }
+.portal-app .home-categories { background: #fff; color: #292348; }
+.portal-app .home-categories h2 { color: #817896; }
+.portal-app .home-categories a { color: #403953; }
+.portal-app .home-categories svg { stroke: #8a809f; }
+.portal-app .home-categories a:hover, .portal-app .home-categories a:focus-visible { background: #eee9fa; color: #58409f; }
+.portal-app .hero-carousel { background: #413968; }
+.portal-app .hero-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(38,32,73,.94) 0%, rgba(70,55,126,.82) 42%, rgba(65,56,109,.12) 100%); }
+.portal-app .hero-copy { z-index: 1; }
+.portal-app .hero-poster, .portal-app .hero-poster h1 { color: #fff; }
+.portal-app .hero-poster .hero-label, .portal-app .hero-poster .hero-description { color: #f0ebff; }
+.portal-app .hero-poster .hero-cta { background: #fff; color: #4c388e; }
+.portal-app .carousel-arrow { color: #fff; }
+.portal-app .carousel-arrow:hover { background: #29254270; }
+.portal-app .carousel-dot.active span { background: #d6c9ff; }
+.portal-app .quick-tools { background: #e5dff4; }
+.portal-app .quick-tools a, .portal-app .quick-tools a > span { color: #504273; }
+.portal-app .quick-tools a:hover { background: #d9d0ef; color: #39266f; }
+.portal-app .promotion-tile { background: #eae5f5; color: #302947; }
+.portal-app .promotion-tile > div { background: linear-gradient(180deg,#f9f7ffeb 0%,#f9f7ff00 70%); }
+.portal-app .promotion-tile p { color: #554c69; }
+.portal-app .directory-heading p, .portal-app .directory-links a > span:not(.directory-arrow) { color: #716987; }
+.portal-app .directory-links { background: #e4dff0; border-color: #e4dff0; }
+.portal-app .directory-links a { color: #302947; }
+.portal-app .directory-links a:hover { background: #f7f4ff; color: #6047b2; }
+.portal-app .portal-breadcrumb, .portal-app .portal-breadcrumb a { color: #716987; }
+.portal-app .portal-breadcrumb a:hover { color: #6047b2; }
+.portal-app .query-heading { border-color: #ded8ed; }
+.portal-app .query-heading h1, .portal-app .mentor-heading h1 { color: #292348; }
+.portal-app .query-heading p { color: #716987; }
+.portal-app .portal-footer { background: #fff; border-color: #e4dff0; }
+.portal-app .portal-footer a { color: #6047b2; }
+.portal-app .portal-footer p, .portal-app .portal-footer > div > span { color: #716987; }
+
+/* 普通操作色使用紫色；冲、稳、保的语义色单独保留。 */
+.portal-app .primary, .portal-app .resource-primary, .portal-app .account-primary { background: #6350b5; border-color: #6350b5; color: #fff; }
+.portal-app .primary:hover:not(:disabled), .portal-app .account-primary:hover { background: #4f3e9b; }
+.portal-app .ghost:hover:not(:disabled), .portal-app .data-table a { color: #6047b2; border-color: #9e8ad7; }
+.portal-app .data-tabs button.active { color: #6047b2; border-bottom-color: #765cc5; }
+.portal-app .data-table tbody tr:nth-child(even) { background: #faf9fd; }
+.portal-app .data-table tbody tr:hover { background: #f3effb; }
+.portal-app .notice { background: #f0ecfa; border-color: #ddd5ef; border-left-color: #8c79c7; color: #51466b; }
+.portal-app .data-filters input:focus, .portal-app .data-filters select:focus, .portal-app .account-form input:focus { border-color: #765cc5; outline-color: #b8a9e9; }
+.portal-app .mentor-focus, .portal-app .mentor-price strong { color: #6047b2; }
+.portal-app .mentor-tags span { background: #f1edf9; color: #5d5174; }
+.portal-app .mentor-contact, .portal-app .mentor-contact:disabled { background: #6350b5; border-color: #6350b5; }
+
+.portal-app .resource-intro, .portal-app .plan-intro { background: #ebe5f8; border-color: #dcd3ef; color: #302947; }
+.portal-app .resource-intro h2, .portal-app .plan-intro h2 { color: #302947; }
+.portal-app .resource-intro p, .portal-app .resource-intro span, .portal-app .plan-intro p, .portal-app .plan-scope span { color: #625775; }
+.portal-app .resource-kicker { color: #6047b2 !important; }
+.portal-app .resource-count strong, .portal-app .plan-scope strong { color: #6047b2; }
+.portal-app .resource-tabs button.active { color: #6047b2; border-color: #765cc5; }
+.portal-app .resource-file-icon:not(.csv), .portal-app .plan-tag { background: #eee8fb; color: #6047b2; }
+.portal-app .plan-submit button { background: #6350b5; }
+.portal-app .plan-subjects button.selected { background: #f0ebfb; color: #6047b2; border-color: #aa96dc; }
+.portal-app .resource-reset, .portal-app .resource-actions button, .portal-app .resource-actions a, .portal-app .resource-pagination button, .portal-app .resource-dialog-head a { color: #6047b2; }
+.portal-app .resource-notice { background: #f0ecfa; border-left-color: #8c79c7; color: #51466b; }
+.portal-app .resource-table-wrap th { background: #f5f2fb; }
+.portal-app .plan-basis-label, .portal-app .plan-basis strong, .portal-app .plan-basis a { color: #6047b2; }
+.portal-app .school-portal { --sp-blue: #6350b5; --sp-dark: #292348; --sp-muted: #716987; }
+.portal-app .sp-tags span, .portal-app .sp-campus-tabs button.active, .portal-app .sp-policy-picks button.active { background: #f0ebfb; border-color: #d8cef0; color: #6047b2; }
+.portal-app .sp-explore, .portal-app .sp-address-visual { background: #f2eefb; }
+.portal-app .school-portal .sp-primary:hover { background: #4f3e9b; }
+.portal-app .rank-chart-header span { color: #6047b2; background: #f0ebfb; }
+
+.portal-app .auth-story { background: #e9e2f6; }
+.portal-app .auth-story::after { background: linear-gradient(180deg,#f1eafaed,#f1eafa00); }
+.portal-app .auth-story a, .portal-app .auth-bottom a, .portal-app .account-preview div > span { color: #6047b2; }
+.portal-app .auth-story h1, .portal-app .auth-form-panel h2, .portal-app .account-content h1 { color: #292348; }
+.portal-app .auth-switch a.active { color: #6047b2; border-color: #765cc5; }
+.portal-app .account-secondary { color: #6047b2; border-color: #765cc5; }
+.portal-app .account-sidebar nav a.active { background: #f0ebfb; color: #6047b2; }
+.portal-app .account-dropdown > a:hover, .portal-app .account-logout:hover { background: #f3effb; color: #6047b2; }
+.portal-app .avatar-picker button.chosen { border-color: #765cc5; }
+.portal-app .avatar-picker button > span { background: #6350b5; }
+.portal-app .password-field:focus-within { border-color: #765cc5; outline-color: #b8a9e9; }

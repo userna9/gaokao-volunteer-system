@@ -1,0 +1,108 @@
+/* 可单独移除此文件，以恢复清透蓝顶部导航。 */
+.portal-app .portal-header {
+  background:
+    radial-gradient(circle at 12% 28%, #e8d3a58c 0 1px, transparent 1.8px),
+    radial-gradient(circle at 38% 70%, #a6cefa80 0 1px, transparent 1.8px),
+    radial-gradient(circle at 72% 25%, #d6e8ff85 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 76% 120%, #31537b99, transparent 45%),
+    linear-gradient(115deg, #0b172c, #132842 56%, #0b1a30);
+  border-bottom: 1px solid #d7bc7a8a;
+  box-shadow: 0 4px 20px #10223928, inset 0 -3px 0 #c4a76612;
+}
+.portal-app .portal-brand { color: #fff5df; }
+.portal-app .portal-logo { filter: drop-shadow(0 0 8px #74b8ff67); }
+.portal-app .brand-copy strong { text-shadow: 0 1px 10px #a4cbff4d; }
+.portal-app .brand-copy small { color: #b5c8df; }
+.portal-app .portal-nav {
+  background: linear-gradient(110deg,#0b1b31d9,#1b3652d9);
+  border-color: #d3b77a77;
+  box-shadow: inset 0 1px 6px #030a18a3, 0 1px 0 #f1d99c1f;
+}
+.portal-app .portal-nav > a, .portal-app .column-trigger { color: #d9e7f8; }
+.portal-app .portal-nav > a:hover, .portal-app .column-trigger:hover,
+.portal-app .portal-nav .selected { color: #fff0c7; }
+.portal-app .nav-indicator {
+  background: linear-gradient(145deg,#395778,#1d3858);
+  box-shadow: inset 0 0 0 1px #e0c78baa, inset 0 1px 2px #fff8df3d, 0 2px 12px #030d1c77, 0 0 12px #8bbcff29;
+}
+.portal-app .portal-nav :is(a,button):focus-visible { outline-color: #ffe2a1; }
+.portal-app .portal-search { border: 1px solid #cbb27c85; border-radius: 6px; overflow: hidden; background: #0a1a30cc; }
+.portal-app .portal-search:focus-within { border-color: #f2d89c; box-shadow: 0 0 0 2px #dec18133; }
+.portal-app .portal-search input, .portal-app .portal-search button { color: #e7f1ff; background: transparent; }
+.portal-app .portal-search input::placeholder { color: #a9bdd4; }
+.portal-app .portal-search button { border-color: #d3b77a4a; }
+.portal-app .portal-search button:hover { color: #ffdea0; background: #f0cf8917; }
+.portal-app .account-entry a, .portal-app .account-trigger { color: #e9f2ff; }
+.portal-app .account-entry a:hover, .portal-app .account-trigger:hover { color: #fbe1a5; }
+.portal-app .account-entry > span { color: #a78e62; }
+.portal-app .account-trigger img { box-shadow: 0 0 0 1px #dcc58d99, 0 0 12px #94beee44; }
+.portal-app .account-header :focus-visible { outline-color: #ffe2a1; }
+.portal-app .column-dropdown {
+  background: linear-gradient(135deg, #11243bed, #1d3e5aeb);
+  border-color: #d9c18b99;
+  box-shadow: inset 0 1px 0 #f8e3b532, 0 18px 45px #06111f70;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portal-app .column-dropdown { background: linear-gradient(135deg,#142c46dc,#234867ce); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); }
+}
+.portal-app .dropdown-intro { border-color: #ddc48862; }
+.portal-app .dropdown-intro > strong, .portal-app .dropdown-tools strong { color: #fff0d1; }
+.portal-app .dropdown-intro p, .portal-app .dropdown-tools small { color: #d0e1f4; }
+.portal-app .dropdown-tools a { color: #eaf3ff; }
+.portal-app .dropdown-tools a:hover, .portal-app .dropdown-tools a:focus-visible { background: #c4dfff24; }
+.portal-app .tool-monogram { box-shadow: 0 0 0 1px #ddc38877, 0 3px 14px #07162970; }
+.portal-app .account-dropdown { color: #e6f1ff; background: #12273f; border-color: #d2b77a75; box-shadow: 0 12px 30px #0615268c; }
+.portal-app .account-preview { border-color: #d3b77a40; }
+.portal-app .account-preview small, .portal-app .account-dropdown > a > span { color: #b6c9dd; }
+.portal-app .account-preview div > span { color: #e6cd91; }
+.portal-app .account-dropdown > a, .portal-app .account-logout { color: #e5effb; background: transparent; }
+.portal-app .account-dropdown > a:hover, .portal-app .account-logout:hover { color: #ffebbe; background: #9bc5ef20; }
+.portal-app .account-logout { border-color: #d3b77a40; }
+@media (max-width: 360px) {
+  .portal-app .portal-nav > a, .portal-app .column-trigger { font-size: 9px; padding-inline: 2px; }
+  .portal-app .column-trigger svg { width: 10px; }
+}
+
+/* 首页鎏金星光：装饰层不拦截导航交互。 */
+.portal-app .portal-header {
+  border-bottom-color:#f1c55d;
+  box-shadow:0 4px 20px #10223938, inset 0 -2px 0 #ffe09b30, 0 1px 8px #e4b34444;
+}
+.portal-app .portal-header::before {
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(circle at 36% 23%,#fff3c5 0 1px,#f3cf7a80 1.5px,transparent 4px),
+    radial-gradient(circle at 43% 75%,#fff4cf 0 1px,#dfb65d88 1.5px,transparent 4px),
+    radial-gradient(circle at 51% 18%,#e5f4ff 0 1px,#9bcaff99 1.5px,transparent 4px),
+    radial-gradient(circle at 57% 81%,#fff1c2 0 1px,#e7ba57a0 1.5px,transparent 4px),
+    radial-gradient(circle at 65% 16%,#fff1c2 0 1px,#e7ba5788 1.5px,transparent 4px),
+    radial-gradient(circle at 73% 77%,#e5f4ff 0 1px,#9bcaff99 1.5px,transparent 4px),
+    radial-gradient(circle at 81% 22%,#fff4d3 0 1px,#efc87488 1.5px,transparent 4px),
+    radial-gradient(ellipse at 58% 55%,#5379b33b,transparent 38%);
+  animation:academy-starlight 5s ease-in-out infinite alternate;
+}
+.portal-app .header-inner { z-index:1; }
+.portal-app .portal-nav {
+  border-color:#f2cc78;
+  background:
+    radial-gradient(circle at 12% 20%,#ffe8adbb 0 1px,transparent 2px),
+    radial-gradient(circle at 33% 78%,#e8f6ffad 0 1px,transparent 2px),
+    radial-gradient(circle at 60% 18%,#ffe8adbb 0 1px,transparent 2px),
+    radial-gradient(circle at 88% 75%,#e8f6ffad 0 1px,transparent 2px),
+    linear-gradient(110deg,#10223feF,#294970ed 55%,#10223fef);
+  box-shadow:inset 0 1px 0 #fff2bc66,inset 0 -1px 0 #a76c2188,0 0 0 1px #a6743155,0 0 16px #e8b75533;
+}
+.portal-app .nav-indicator {
+  background:linear-gradient(145deg,#506c8a,#254363 55%,#304967);
+  box-shadow:inset 0 0 0 1px #ffe29d,inset 0 1px 2px #fff6d288,0 2px 12px #030d1c77,0 0 14px #f2c56355;
+}
+@keyframes academy-starlight { from { opacity:.6; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .portal-app .portal-header::before { animation:none; } }
+/* 窄屏将主导航分成两行，避免新增栏目后超出屏幕。 */
+@media (max-width: 560px) {
+  .portal-app .portal-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:38px; height:auto; padding:4px; border-radius:16px; }
+  .portal-app .portal-nav > a, .portal-app .column-trigger { width:100%; padding-inline:2px; font-size:12px; }
+  .portal-app .portal-nav .column-menu { width:100%; }
+  .portal-app .column-trigger[aria-expanded='true']::after { height:48px; }
+}
+@media (max-width: 560px) { .portal-app .portal-nav > a[href="#mentor"] { grid-column:span 2; } }

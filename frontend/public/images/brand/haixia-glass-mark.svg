@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="海峡志愿标志">
+  <defs>
+    <linearGradient id="tile" x1="10" y1="4" x2="113" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172d56"/><stop offset=".46" stop-color="#070f21"/><stop offset="1" stop-color="#101c37"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="5" y1="9" x2="124" y2="117" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff6cc"/><stop offset=".13" stop-color="#b7dfff"/><stop offset=".28" stop-color="#315cac"/><stop offset=".52" stop-color="#51699b"/><stop offset=".75" stop-color="#73b7ff"/><stop offset=".9" stop-color="#ffd38b"/><stop offset="1" stop-color="#d7edff"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="64" y1="34" x2="64" y2="95" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#f3f8ff"/><stop offset="1" stop-color="#bcd6f5"/>
+    </linearGradient>
+    <linearGradient id="spectrum" x1="10" y1="10" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff9da"/><stop offset=".25" stop-color="#ffbd77"/><stop offset=".52" stop-color="#84d9ff"/><stop offset=".72" stop-color="#6b81ff"/><stop offset="1" stop-color="#ffe0a3"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2="24" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#99baff" stop-opacity="0"/><stop offset=".43" stop-color="#b7d8ff" stop-opacity=".15"/><stop offset=".58" stop-color="#fff4c9" stop-opacity=".8"/><stop offset=".72" stop-color="#ffc27d" stop-opacity=".3"/><stop offset="1" stop-color="#7bbdff" stop-opacity="0"/></linearGradient>
+    <clipPath id="tile-clip"><rect x="5" y="5" width="118" height="118" rx="28"/></clipPath>
+    <radialGradient id="light"><stop stop-color="#77b7ff" stop-opacity=".4"/><stop offset="1" stop-color="#6c9dff" stop-opacity="0"/></radialGradient>
+    <style>@keyframes rim-flow{to{stroke-dashoffset:-100}}@keyframes light-sweep{0%,15%{transform:translateX(0);opacity:0}25%,70%{opacity:.7}85%,100%{transform:translateX(210px);opacity:0}}.ray{animation:rim-flow 6s linear infinite}.shine{animation:light-sweep 7s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.ray,.shine{animation:none}.shine{opacity:0}}</style>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="29" fill="url(#tile)" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="7" y="7" width="114" height="114" rx="26" fill="none" stroke="#fff" stroke-opacity=".12"/>
+  <ellipse cx="64" cy="30" rx="50" ry="39" fill="url(#light)"/>
+  <path d="M24 43c13-4 25-1 37 8v35c-11-8-24-10-37-6V43Z" fill="url(#pages)"/>
+  <path d="M104 43c-13-4-25-1-37 8v35c11-8 24-10 37-6V43Z" fill="url(#pages)"/>
+  <path d="M25 86c13-4 26-2 39 7 13-9 26-11 39-7" fill="none" stroke="#93caff" stroke-linecap="round" stroke-width="3"/>
+  <path d="M64 22l3.4 6.6 7.2 1-5.2 5.1 1.2 7.1L64 38.5l-6.6 3.3 1.2-7.1-5.2-5.1 7.2-1L64 22Z" fill="#f6d99e"/>
+  <g clip-path="url(#tile-clip)"><path class="shine" d="M-48 128 5 0h24l-53 128Z" fill="url(#glint)" opacity="0"/></g>
+  <rect class="ray" x="4" y="4" width="120" height="120" rx="29" fill="none" stroke="url(#spectrum)" stroke-width="3.1" stroke-linecap="round" pathLength="100" stroke-dasharray="16 84"/>
+</svg>

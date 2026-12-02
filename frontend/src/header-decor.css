@@ -1,0 +1,262 @@
+/* 导航栏右上角装饰：搜索框 + 登录/注册按钮。
+
+   设计语言与「高考专栏」的 Liquid Glass 保持一致：
+   - 深色半透玻璃底 + 金色细边
+   - 顶部内高光、底部内暗影，做出玻璃厚度
+   - 悬停/聚焦时金色发光
+   - 登录是描边按钮（次要），注册是金色实心按钮（主要），形成层级
+
+   加载：main.ts 末尾 import，覆盖 portal.css 与 academy-navigation.css */
+
+/* ============ 搜索框：胶囊形玻璃 ============ */
+.portal-app .portal-search {
+  width: 236px;
+  height: 42px;
+  border: 1px solid rgba(203, 178, 124, 0.46);
+  border-radius: 999px;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(9, 22, 40, 0.78) 0%, rgba(15, 34, 58, 0.58) 100%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 2px 10px rgba(4, 12, 24, 0.32);
+  transition: border-color .22s, box-shadow .22s, background .22s;
+}
+.portal-app .portal-search:hover {
+  border-color: rgba(222, 196, 140, 0.62);
+}
+.portal-app .portal-search:focus-within {
+  border-color: rgba(242, 216, 156, 0.88);
+  background:
+    linear-gradient(145deg, rgba(12, 28, 50, 0.86) 0%, rgba(19, 42, 70, 0.68) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+    0 0 0 3px rgba(222, 193, 129, 0.13),
+    0 0 22px rgba(222, 193, 129, 0.16);
+}
+.portal-app .portal-search input {
+  background: transparent;
+  color: #eaf3ff;
+  font-size: 13px;
+  padding: 0 18px;
+  letter-spacing: .01em;
+}
+.portal-app .portal-search input::placeholder {
+  color: #9db2cb;
+  letter-spacing: .02em;
+}
+/* 右侧搜索按钮：去掉分隔线，做成圆形热区 */
+.portal-app .portal-search button {
+  width: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #d8c187;
+  transition: color .2s, background .2s, transform .2s;
+}
+.portal-app .portal-search button:hover {
+  color: #fff0c7;
+  background: rgba(240, 207, 137, 0.12);
+  transform: scale(1.06);
+}
+.portal-app .portal-search button:active {
+  transform: scale(0.96);
+}
+.portal-app .portal-search svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+
+/* ============ 登录 / 注册：一对胶囊按钮 ============ */
+.portal-app .account-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* 隐藏原来的竖线分隔符 */
+.portal-app .account-entry > span {
+  display: none;
+}
+.portal-app .account-entry a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 550;
+  letter-spacing: .04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all .22s cubic-bezier(.22, .9, .28, 1);
+}
+/* 登录：描边玻璃按钮（次要动作） */
+.portal-app .account-entry a:first-of-type {
+  border: 1px solid rgba(211, 183, 122, 0.44);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  color: #e9f2ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+}
+.portal-app .account-entry a:first-of-type:hover {
+  border-color: rgba(240, 216, 156, 0.88);
+  background:
+    linear-gradient(145deg, rgba(240, 216, 156, 0.18), rgba(240, 216, 156, 0.06));
+  color: #fff4d6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 18px rgba(222, 193, 129, 0.24);
+  transform: translateY(-1px);
+}
+/* 注册：金色实心按钮（主要动作） */
+.portal-app .account-entry a:last-of-type {
+  border: 1px solid rgba(240, 216, 156, 0.72);
+  background: linear-gradient(145deg, #e0c384 0%, #c3a260 52%, #b0913f 100%);
+  color: #1d1503;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 240, 0.72),
+    inset 0 -1px 0 rgba(120, 92, 32, 0.34),
+    0 3px 14px rgba(196, 162, 96, 0.26);
+}
+.portal-app .account-entry a:last-of-type:hover {
+  background: linear-gradient(145deg, #f0d89c 0%, #d6b676 52%, #c2a052 100%);
+  border-color: rgba(255, 243, 209, 0.92);
+  color: #171000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 248, 0.86),
+    inset 0 -1px 0 rgba(120, 92, 32, 0.30),
+    0 5px 22px rgba(214, 182, 118, 0.42);
+  transform: translateY(-1px);
+}
+.portal-app .account-entry a:active {
+  transform: translateY(0);
+}
+/* 键盘焦点统一用金色环 */
+.portal-app .account-entry a:focus-visible {
+  outline: 2px solid #ffe2a1;
+  outline-offset: 2px;
+}
+.portal-app .portal-search:focus-within {
+  outline: none;
+}
+
+/* ============ 已登录状态的按钮也跟着统一 ============ */
+/* 对齐要点：胶囊高 38px（含上下各 1px 边框）→ 内容高 36px；
+   头像固定 34px → 上下各留 1px。左侧 padding 也必须是 1px，
+   否则头像会偏离左圆角，和上下边距不一致。 */
+.portal-app .account-trigger {
+  height: 38px;
+  padding: 0 16px 0 1px;
+  border: 1px solid rgba(211, 183, 122, 0.42);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  color: #e9f2ff;
+  gap: 8px;
+  transition: all .22s;
+}
+.portal-app .account-trigger:hover {
+  border-color: rgba(240, 216, 156, 0.82);
+  background:
+    linear-gradient(145deg, rgba(240, 216, 156, 0.16), rgba(240, 216, 156, 0.05));
+  box-shadow: 0 0 18px rgba(222, 193, 129, 0.22);
+}
+.portal-app .account-trigger img {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(220, 197, 141, 0.7), 0 0 12px rgba(148, 190, 238, 0.3);
+}
+
+/* ============ 响应式：小屏收敛 ============ */
+/* 1400px 以下收窄搜索框，避免 1200–1400 区间把导航挤爆 */
+@media (max-width: 1400px) {
+  .portal-app .portal-search { width: 196px; height: 40px; }
+  .portal-app .portal-search input { font-size: 12.5px; padding: 0 15px; }
+  .portal-app .portal-search button { width: 38px; }
+  .portal-app .account-entry a { padding: 0 15px; font-size: 12.5px; }
+}
+/* 关键修复：7 个导航项约 700px 宽，原设计到 850px 才换行，
+   实测 1200px 就溢出 51px。把换行点提前到 1320px。 */
+@media (max-width: 1320px) {
+  .portal-app .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 18px 0;
+    gap: 14px 20px;
+  }
+  .portal-app .portal-nav {
+    order: 3;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    gap: 22px;
+  }
+  .portal-app .portal-search {
+    margin-left: auto;
+    width: 210px;
+    height: 38px;
+  }
+  .portal-app .portal-search input { font-size: 12.5px; padding: 0 16px; }
+  .portal-app .portal-search button { width: 38px; }
+  .portal-app .account-entry a { height: 36px; padding: 0 16px; font-size: 12.5px; }
+}
+@media (max-width: 1150px) {
+  .portal-app .portal-nav { gap: 18px; }
+  .portal-app .portal-search { width: 180px; height: 36px; }
+  .portal-app .portal-search input { font-size: 12px; padding: 0 14px; }
+  .portal-app .portal-search button { width: 34px; }
+  .portal-app .account-entry { gap: 8px; }
+  .portal-app .account-entry a { height: 34px; padding: 0 13px; font-size: 12px; }
+}
+@media (max-width: 980px) {
+  .portal-app .portal-nav { gap: 15px; }
+  .portal-app .portal-search { width: 168px; height: 34px; }
+  .portal-app .account-entry a { height: 32px; padding: 0 12px; font-size: 11.5px; }
+}
+@media (max-width: 850px) {
+  .portal-app .portal-nav { gap: 12px; }
+}
+@media (max-width: 720px) {
+  .portal-app .portal-nav { gap: 8px; }
+}
+@media (max-width: 660px) {
+  .portal-app .portal-nav { gap: 5px; }
+  .portal-app .portal-nav > a, .portal-app .column-trigger { font-size: 12px; }
+}
+@media (max-width: 620px) {
+  .portal-app .portal-nav { gap: 3px; }
+  .portal-app .portal-nav > a, .portal-app .column-trigger { font-size: 11.5px; }
+}
+@media (max-width: 560px) {
+  .portal-app .portal-nav { gap: 3px; }
+  .portal-app .portal-search { width: 132px; height: 32px; }
+  .portal-app .portal-search input { font-size: 11.5px; padding: 0 11px; }
+  .portal-app .portal-search button { width: 28px; }
+  .portal-app .account-entry { gap: 5px; }
+  .portal-app .account-entry a { height: 30px; padding: 0 9px; font-size: 11px; }
+}
+
+/* 尊重减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+  .portal-app .account-entry a,
+  .portal-app .account-trigger,
+  .portal-app .portal-search,
+  .portal-app .portal-search button {
+    transition: none;
+  }
+  .portal-app .account-entry a:hover,
+  .portal-app .portal-search button:hover {
+    transform: none;
+  }
+}

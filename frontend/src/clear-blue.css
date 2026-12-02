@@ -1,0 +1,111 @@
+/* 清透蓝主题：以白色导航、浅蓝背景和深蓝导航栏组织现有页面。 */
+:root { --ink: #172a42; --ink-soft: #344b66; --paper: #f3f6fa; --paper-2: #edf3fa; --paper-3: #dce8f4; --line: #dfe8f2; --slate: #61758d; }
+.portal-app { background: #f3f6fa; color: #172a42; }
+.portal-app .portal-header { background: #fff; border-bottom: 1px solid #e5edf6; }
+.portal-app .portal-brand { color: #152943; }
+.portal-app .brand-copy small { color: #75869a; }
+.portal-app .portal-nav > a, .portal-app .column-trigger { color: #354a64; }
+.portal-app .portal-nav > a:hover, .portal-app .column-trigger:hover, .portal-app .portal-nav .selected { color: #2564ca; }
+/* A single moving highlight follows the pointer without changing the menu anchor. */
+.portal-app .header-inner { position: relative; }
+.portal-app .portal-nav { height: 48px; gap: 0; padding: 4px; border: 1px solid #dfebf7; border-radius: 999px; background: #f3f8fe; box-shadow: inset 0 1px 2px #b5cce21c; }
+.portal-app .portal-nav > a, .portal-app .column-trigger { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 14px; border-radius: 999px; transition: color .2s ease; }
+.portal-app .portal-nav .column-menu { align-self: center; }
+.portal-app .nav-indicator { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px; background: linear-gradient(135deg, #fff, #e2efff); box-shadow: 0 2px 8px #255ba320, inset 0 0 0 1px #c7def6; opacity: 0; transition: transform .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), height .2s ease, opacity .15s ease; }
+.portal-app .nav-indicator.is-visible { opacity: 1; }
+.portal-app .column-trigger[aria-expanded='true']::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 32px; }
+.portal-app .column-dropdown { z-index: 3; }
+.portal-app .portal-nav :is(a,button):focus-visible { outline: 2px solid #2b75cc; outline-offset: -3px; }
+@media (max-width: 1150px) { .portal-app .portal-nav { gap: 0; } .portal-app .portal-nav > a, .portal-app .column-trigger { padding-inline: 10px; } }
+@media (max-width: 850px) { .portal-app .portal-nav { height: 46px; margin-bottom: 5px; justify-content: space-between; } .portal-app .column-trigger[aria-expanded='true']::after { height: 10px; } }
+@media (max-width: 560px) { .portal-app .portal-nav { gap: 0; padding: 3px; } .portal-app .portal-nav > a, .portal-app .column-trigger { height: 38px; padding-inline: clamp(3px, 1.3vw, 7px); } }
+@media (prefers-reduced-motion: reduce) { .portal-app .nav-indicator, .portal-app .portal-nav > a, .portal-app .column-trigger { transition: none; } }
+.portal-app .portal-search { margin-left: 0; border-color: #d9e4f0; }
+.portal-app .portal-search:focus-within { border-color: #2564ca; }
+.portal-app .portal-search input, .portal-app .portal-search button { background: #fff; color: #344b66; }
+.portal-app .home-categories { background: #173d70; color: #fff; }
+.portal-app .home-categories h2 { color: #cedff3; }
+.portal-app .home-categories a { color: #f0f6ff; padding-block: 11px; }
+.portal-app .home-categories a:hover, .portal-app .home-categories a:focus-visible { background: #28568f; }
+.portal-app .home-categories svg { stroke: #d3e5fa; }
+.portal-app .hero-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,rgba(223,239,252,.98) 0%,rgba(223,239,252,.85) 37%,rgba(223,239,252,.05) 78%); }
+.portal-app .hero-copy { z-index: 1; }
+.portal-app .hero-poster, .portal-app .hero-poster h1 { color: #13345f; }
+.portal-app .hero-poster .hero-label, .portal-app .hero-poster .hero-description { color: #345675; }
+.portal-app .hero-poster .hero-cta { background: #2564ca; color: #fff; }
+.portal-app .directory-links { background: #e1eaf4; border-color: #e1eaf4; }
+.portal-app .portal-footer { border-color: #e2eaf3; }
+
+/* Account controls share the navigation row and retain an anchored dropdown. */
+.portal-app .account-header { height: 44px; margin-left: 0; flex: 0 0 auto; z-index: 45; }
+.portal-app .account-entry { font-size: 14px; gap: 10px; white-space: nowrap; }
+.portal-app .account-entry a { color: #315073; }
+.portal-app .account-entry a:hover { color: #2564ca; }
+.portal-app .account-entry > span { color: #bbc9d9; }
+.portal-app .account-trigger { color: #25425f; padding: 4px 0; height: 44px; font-size: 14px; }
+.portal-app .account-trigger img { width: 34px; height: 34px; }
+.portal-app .account-trigger:hover { color: #2564ca; }
+.portal-app .account-loading { color: #61758d; white-space: nowrap; }
+
+/* 桌面端给推荐学校预留独立右栏，避免随屏幕宽度落到海报下方。 */
+.home-main { position: relative; }
+.featured-school { margin-top: 16px; }
+.featured-school-link { display: flex; min-height: 132px; background: #fff; color: #173b66; text-decoration: none; border: 1px solid #dfe9f5; border-radius: 9px; overflow: hidden; box-shadow: 0 5px 18px #173d700a; }
+.featured-school-image { width: 240px; flex: 0 0 240px; background: #dceaf6; overflow: hidden; }
+.featured-school-image img { width: 100%; height: 100%; min-height: 132px; display: block; object-fit: cover; }
+.featured-school-image-fallback { display: grid; place-items: center; min-height: 132px; height: 100%; color: #5e7a99; font-size: 12px; }
+.featured-school-copy { padding: 17px 21px; min-width: 0; }
+.featured-school-label { display: block; color: #4976a9; font-size: 11px; }
+.featured-school-copy h2 { color: #173d70; font-size: 18px; line-height: 1.42; margin: 6px 0; }
+.featured-school-copy h2 br { display: none; }
+.featured-school-copy p { color: #687f99; font-size: 12px; margin: 0 0 8px; }
+.featured-school-action { color: #2564ca; font-size: 12px; font-weight: 650; }
+.featured-school-copy small { display: block; margin-top: 8px; color: #8798aa; font-size: 10px; }
+.featured-school-link:hover .featured-school-action { text-decoration: underline; }
+@media (min-width: 851px) {
+  .portal-app .header-inner { width: min(1580px, calc(100% - 64px)); }
+  .portal-app .home-main { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 20px; width: min(1580px, calc(100% - 64px)); }
+  .home-feature { grid-column: 1; grid-row: 1; }
+  .home-promotions { grid-column: 1; grid-row: 2; }
+  .featured-school { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; min-width: 0; margin: 0; }
+  .featured-school-link { display: flex; flex-direction: column; height: 100%; }
+  .featured-school-image { width: 100%; height: auto; flex: 1 1 48%; min-height: 165px; }
+  .featured-school-image img { min-height: 0; }
+  .featured-school-copy { display: flex; flex-direction: column; align-items: flex-start; flex: 1 1 52%; padding: 24px 18px; }
+  .featured-school-copy h2 br { display: block; }
+  .featured-school-copy h2 { margin: 10px 0; font-size: 19px; }
+  .featured-school-copy p { line-height: 1.8; margin-bottom: 15px; }
+  .featured-school-action { margin-top: auto; }
+  .featured-school-copy small { margin-top: 12px; }
+}
+@media (max-width: 1150px) {
+  .portal-app .header-inner { gap: 16px; }
+  .portal-app .portal-nav { gap: 0; }
+  .portal-app .home-categories a { padding-block: 10px; }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .portal-app .home-main { grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; width: calc(100% - 40px); }
+  .portal-app .header-inner { width: calc(100% - 40px); }
+}
+@media (max-width: 360px) {
+  .portal-app .brand-copy { display: none; }
+  .portal-app .account-trigger > span:first-of-type { max-width: 48px; }
+}
+@media (max-width: 850px) {
+  .portal-app .portal-search { margin-left: auto; }
+  .portal-app .account-header { order: 0; }
+}
+@media (max-width: 560px) {
+  .portal-app .header-inner { gap: 12px; }
+  .portal-app .portal-nav { gap: 0; }
+  .portal-app .portal-nav > a, .portal-app .column-trigger { font-size: clamp(10px, 2.8vw, 12px); }
+  .portal-app .portal-search { flex: 1 1 78px; width: auto; min-width: 78px; }
+  .portal-app .account-entry { gap: 6px; font-size: 12px; }
+  .portal-app .account-trigger { gap: 5px; font-size: 12px; }
+  .portal-app .account-trigger img { width: 30px; height: 30px; }
+  .portal-app .account-trigger > span:first-of-type { max-width: 62px; }
+  .featured-school-image { width: 38%; flex-basis: 38%; }
+  .featured-school-copy { padding: 13px 14px; }
+  .featured-school-copy h2 { font-size: 15px; }
+  .featured-school-copy p { display: none; }
+}

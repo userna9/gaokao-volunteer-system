@@ -1,0 +1,217 @@
+/* Each control responds to its job. This file only styles research pages. */
+.research-shell :is(button, a.research-action):focus-visible {
+  outline: 2px solid var(--rw-accent);
+  outline-offset: 4px;
+}
+
+/* Pagination and occasional retry actions stay quiet and compact. */
+.research-shell .ds-btn {
+  border-radius: 9px;
+  padding-inline: 14px;
+  box-shadow: none;
+  font-size: 12px;
+}
+.research-shell :is(.ds-table-pagination,.doc-pagination,.majors-pagination) .ds-btn {
+  height: 36px;
+  border-color: var(--rw-border);
+  background: var(--rw-surface);
+  color: var(--rw-muted);
+}
+.research-shell :is(.ds-table-pagination,.doc-pagination,.majors-pagination) .ds-btn:not(:disabled):hover {
+  border-color: var(--rw-accent);
+  background: var(--rw-wash);
+  color: var(--rw-accent);
+}
+.research-shell .row-expand {
+  transition: background .2s, color .2s, border-radius .2s;
+}
+.research-shell .row-expand[aria-expanded='true'] {
+  border-radius: 50%;
+  background: var(--rw-accent);
+  color: var(--rw-surface);
+}
+
+/* Archive view controls: a small icon toolbar with an underlined selection. */
+.research-shell .library-view-switch {
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.research-shell .library-view-switch button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 1px;
+  border-radius: 0;
+  background: transparent;
+}
+.research-shell .library-view-switch button svg { width: 15px; height: 15px; }
+.research-shell .library-view-switch button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rw-accent);
+  transform: scaleX(0);
+  transition: transform .22s ease;
+}
+.research-shell .library-view-switch button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--rw-accent);
+}
+.research-shell .library-view-switch button[aria-pressed='true']::after { transform: scaleX(1); }
+.research-shell .library-file-bottom>div { gap: 12px; }
+.research-shell .library-file-bottom .action-download { padding-inline: 9px; }
+.research-shell .library-file-bottom .action-preview { padding-inline: 0; }
+.research-shell .library-file-bottom .action-icon { width: 15px; height: 15px; }
+
+/* Popular majors: the selected plate slides rather than repainting each pill. */
+.research-shell .period-segments {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: 15px;
+  min-width: 315px;
+}
+.research-shell .period-active-plate {
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border: 1px solid var(--rw-border);
+  border-radius: 11px;
+  box-sizing: border-box;
+  background: var(--rw-surface);
+  box-shadow: 0 2px 5px #2037510c;
+  transform: translateX(calc(var(--period-index, 0) * 100%));
+  transition: transform .4s cubic-bezier(.22,.85,.25,1.12);
+}
+.research-shell .period-segments button {
+  padding: 11px 12px;
+  white-space: nowrap;
+}
+.research-shell .period-segments button.active {
+  background: transparent;
+  box-shadow: none;
+}
+.research-shell .period-segments button:active { transform: none; }
+.research-shell .major-search-form .research-action { min-width: 88px; }
+
+/* Chart views use a precise ruler-like underline, with the data kept prominent. */
+.research-shell .chart-options {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.research-shell .chart-options button {
+  position: relative;
+  padding: 9px 2px 12px;
+  border-radius: 0;
+  font-weight: 500;
+}
+.research-shell .chart-options button::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rw-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .2s ease;
+}
+.research-shell .chart-options button.active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--rw-accent);
+}
+.research-shell .chart-options button.active::after { transform: scaleX(1); }
+
+/* Ranking selection: an outlined dot and a narrow edge register the choice. */
+.research-shell .selector-item { position: relative; }
+.research-shell .selector-item:hover { transform: none; }
+.research-shell .selector-item::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--rw-border);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--rw-surface);
+  transition: background .2s, border-color .2s;
+}
+.research-shell .selector-item.active::after {
+  border-color: var(--rw-accent);
+  background: var(--rw-accent);
+}
+.research-shell .selector-item.active { box-shadow: inset 0 -3px var(--rw-accent); }
+
+/* Subject selection: a checked tile, distinct from navigation and submission. */
+.research-shell .elective-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-color: var(--rw-border);
+  background: var(--rw-surface);
+  text-align: left;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.research-shell .elective-choice-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--rw-border);
+  border-radius: 50%;
+  color: var(--rw-muted);
+  transition: background .2s, color .2s, transform .25s;
+}
+.research-shell .elective-choice-mark svg { width: 13px; height: 13px; }
+.research-shell .elective-btn.selected { background: var(--rw-wash); border-color: var(--rw-accent); box-shadow: none; }
+.research-shell .elective-btn.selected .elective-choice-mark { background: var(--rw-accent); border-color: transparent; color: var(--rw-surface); transform: rotate(0); }
+.research-shell .elective-btn:not(.selected) .elective-choice-mark { transform: rotate(90deg); }
+.research-shell .stepper-footer .action-generate { min-height: 48px; }
+
+/* Category rails respond by moving the label; they do not flood with colour. */
+.research-shell :is(.dict-nav-btn,.sidebar-nav-btn) { transition: background .2s, color .2s; }
+.research-shell :is(.dict-nav-btn,.sidebar-nav-btn) strong { display: inline-block; transition: transform .2s; }
+@media (hover: hover) {
+  .research-shell :is(.dict-nav-btn,.sidebar-nav-btn):hover strong { transform: translateX(3px); }
+}
+@media (max-width: 700px) {
+  .research-shell .period-segments { min-width: 0; width: 100%; display: grid !important; }
+  .research-shell .major-search-form .action-query { min-width: 78px; padding-inline: 12px; }
+  .research-shell .library-file-bottom>div { gap: 8px; }
+  .research-shell .library-file-bottom .research-action { font-size: 11px; gap: 5px; }
+  .research-shell .library-file-bottom .action-download { padding-inline: 7px; }
+  .research-shell .chart-options { gap: 16px; }
+}
+@media (max-width: 420px) {
+  .research-shell .library-file-bottom { flex-wrap: wrap; }
+  .research-shell .step-actions { width: 100%; justify-content: space-between; }
+  .research-shell .step-actions .action-generate { min-width: 0; padding-inline: 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-shell :is(.period-active-plate,.elective-btn,.elective-choice-mark,.row-expand),
+  .research-shell :is(.dict-nav-btn,.sidebar-nav-btn) strong,
+  .research-shell .library-view-switch button::after,
+  .research-shell .chart-options button::after { transition: none; }
+}

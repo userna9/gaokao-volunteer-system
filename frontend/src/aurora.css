@@ -1,0 +1,1707 @@
+﻿/* ════════════════════════════════════════════════════════════════════
+   AURORA · Premium Digital Experience
+   Apple 极简 50% + 现代科技 30% + Liquid Glass 20%
+
+   设计原则（来自方案）：
+   · 不同区域要有不同的视觉节奏，不要全站一个样
+   · 首页深色沉浸，功能页可浅可深，文章页浅色，页脚深色收尾
+   · 液态玻璃只用在：导航、悬浮面板、弹窗、图片信息层、特殊入口
+   · 动画 180–350ms，尊重 prefers-reduced-motion
+
+   回退：删掉 main.ts 里对 aurora.css 的 import
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 设计令牌 ── */
+:root {
+  /* 深色系 */
+  --aurora-void: #080B12;        /* 深空黑 —— 首页底色 */
+  --aurora-deep: #111827;        /* 深灰蓝 —— 次级面 */
+  --aurora-card: #202B3B;        /* 卡片灰 */
+  --aurora-card-hi: #2A384C;     /* 卡片高亮态 */
+  --aurora-line: rgba(255, 255, 255, 0.09);
+  --aurora-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* 浅色系 */
+  --aurora-mist: #F5F7FA;        /* 雾白 —— 浅色区底 */
+  --aurora-white: #FFFFFF;
+  --aurora-haze: #E7ECF3;        /* 浅灰 */
+  --aurora-haze-line: #DDE4EE;
+
+  /* 强调色 */
+  --aurora-blue: #6EA8FF;        /* 科技蓝 —— 深色区强调 */
+  --aurora-blue-deep: #405E9B;   /* 深科技蓝 —— 浅色区强调 */
+  --aurora-violet: #8B7CF6;      /* 紫 —— 渐变搭配 */
+  --aurora-cyan: #4DD4D0;        /* 青 —— 辅助点缀，少量 */
+
+  /* 文字 */
+  --aurora-text: #F2F6FC;
+  --aurora-text-2: #A8B6C9;
+  --aurora-text-3: #6C7C93;
+  --aurora-ink: #0F1522;         /* 浅色区主文字 */
+  --aurora-ink-2: #5A6B80;
+
+  /* 圆角（三档） */
+  --aurora-r-sm: 12px;
+  --aurora-r-md: 20px;
+  --aurora-r-lg: 28px;
+
+  /* 阴影 */
+  --aurora-shadow: 0 8px 32px rgba(0, 0, 0, 0.20);
+  --aurora-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.30);
+  --aurora-glow: 0 0 40px rgba(110, 168, 255, 0.18);
+
+  /* 动画 */
+  --aurora-ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --aurora-fast: 180ms;
+  --aurora-base: 260ms;
+  --aurora-slow: 350ms;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   1. 全局：首页深色背景（带柔和光斑，不是死黑）
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app.portal-app:has(.home-main) {
+  background:
+    radial-gradient(ellipse 55% 42% at 12% 4%, rgba(110, 168, 255, 0.10) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 38% at 88% 22%, rgba(139, 124, 246, 0.09) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 44% at 50% 100%, rgba(77, 212, 208, 0.05) 0%, transparent 68%),
+    var(--aurora-void) !important;
+  background-attachment: fixed !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   2. 导航：Liquid Glass（按页面内容自动切换深浅）
+   —— 首页深色内容用深色玻璃，其他浅色内容页用浅色玻璃
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 【默认：浅色内容页】浅色玻璃导航 */
+.portal-app .portal-header {
+  background: rgba(250, 251, 253, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 4px 20px rgba(40, 70, 110, 0.06) !important;
+}
+.portal-app .portal-brand { color: #0F1522 !important; }
+.portal-app .brand-copy strong {
+  color: #0F1522 !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+  text-shadow: none !important;
+}
+.portal-app .brand-copy small { color: #6C7C93 !important; }
+.portal-app .portal-logo { filter: none !important; }
+
+.portal-app .portal-nav {
+  background: rgba(15, 21, 34, 0.045) !important;
+  border: 1px solid rgba(15, 21, 34, 0.07) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+.portal-app .portal-nav > a,
+.portal-app .column-trigger {
+  color: #3C4A5E !important;
+  font-weight: 450 !important;
+  transition: color var(--aurora-fast) var(--aurora-ease) !important;
+}
+.portal-app .portal-nav > a:hover,
+.portal-app .column-trigger:hover { color: #0F1522 !important; }
+.portal-app .portal-nav .selected,
+.portal-app .column-trigger.selected { color: #0F1522 !important; }
+
+.portal-app .nav-indicator {
+  background: rgba(64, 94, 155, 0.13) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(64, 94, 155, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 6px rgba(64, 94, 155, 0.14) !important;
+}
+
+.portal-app .portal-search {
+  border: 1px solid rgba(15, 21, 34, 0.09) !important;
+  background: rgba(15, 21, 34, 0.045) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  box-shadow: none !important;
+}
+.portal-app .portal-search:focus-within {
+  border-color: rgba(64, 94, 155, 0.55) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(64, 94, 155, 0.13) !important;
+}
+.portal-app .portal-search input { color: #0F1522 !important; }
+.portal-app .portal-search input::placeholder { color: #8A99AD !important; }
+.portal-app .portal-search button { color: #8A99AD !important; }
+.portal-app .portal-search button:hover {
+  color: var(--aurora-blue-deep) !important;
+  background: rgba(64, 94, 155, 0.10) !important;
+}
+
+.portal-app .account-entry > span { color: rgba(15, 21, 34, 0.20) !important; }
+.portal-app .account-entry a:first-of-type {
+  border: 1px solid rgba(15, 21, 34, 0.12) !important;
+  background: #fff !important;
+  color: #0F1522 !important;
+  box-shadow: none !important;
+}
+.portal-app .account-entry a:first-of-type:hover {
+  border-color: rgba(15, 21, 34, 0.22) !important;
+  background: #F5F7FA !important;
+  color: #0F1522 !important;
+}
+.portal-app .account-entry a:last-of-type {
+  border: 1px solid rgba(64, 94, 155, 0.24) !important;
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  box-shadow: 0 3px 14px rgba(64, 94, 155, 0.24) !important;
+}
+.portal-app .account-entry a:last-of-type:hover {
+  background: linear-gradient(135deg, #4D6DAE 0%, #8BBCFF 100%) !important;
+  box-shadow: 0 5px 20px rgba(64, 94, 155, 0.34) !important;
+}
+.portal-app .account-trigger {
+  border: 1px solid rgba(15, 21, 34, 0.11) !important;
+  background: #fff !important;
+  color: #0F1522 !important;
+  box-shadow: none !important;
+}
+.portal-app .account-trigger:hover {
+  border-color: rgba(15, 21, 34, 0.22) !important;
+  background: #F5F7FA !important;
+}
+.portal-app .account-trigger img { box-shadow: 0 0 0 1px rgba(15, 21, 34, 0.10) !important; }
+
+/* 【首页：深色内容】覆盖成深色玻璃导航 */
+.portal-app.portal-app:has(.home-main) .portal-header {
+  background: rgba(10, 14, 22, 0.62) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 32px rgba(0, 0, 0, 0.18) !important;
+}
+.portal-app.portal-app:has(.home-main) .portal-brand { color: var(--aurora-text) !important; }
+.portal-app.portal-app:has(.home-main) .brand-copy strong { color: #fff !important; }
+.portal-app.portal-app:has(.home-main) .brand-copy small { color: var(--aurora-text-3) !important; }
+.portal-app.portal-app:has(.home-main) .portal-nav {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 12px rgba(0, 0, 0, 0.12) !important;
+}
+.portal-app.portal-app:has(.home-main) .portal-nav > a,
+.portal-app.portal-app:has(.home-main) .column-trigger { color: var(--aurora-text-2) !important; }
+.portal-app.portal-app:has(.home-main) .portal-nav > a:hover,
+.portal-app.portal-app:has(.home-main) .column-trigger:hover { color: #fff !important; }
+.portal-app.portal-app:has(.home-main) .portal-nav .selected,
+.portal-app.portal-app:has(.home-main) .column-trigger.selected { color: #fff !important; }
+.portal-app.portal-app:has(.home-main) .nav-indicator {
+  background: rgba(110, 168, 255, 0.20) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(110, 168, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 20px rgba(110, 168, 255, 0.20) !important;
+}
+.portal-app.portal-app:has(.home-main) .portal-search {
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+.portal-app.portal-app:has(.home-main) .portal-search:focus-within {
+  border-color: rgba(110, 168, 255, 0.55) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 0 0 3px rgba(110, 168, 255, 0.14) !important;
+}
+.portal-app.portal-app:has(.home-main) .portal-search input { color: var(--aurora-text) !important; }
+.portal-app.portal-app:has(.home-main) .portal-search input::placeholder { color: var(--aurora-text-3) !important; }
+.portal-app.portal-app:has(.home-main) .portal-search button { color: var(--aurora-text-3) !important; }
+.portal-app.portal-app:has(.home-main) .account-entry a:first-of-type {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--aurora-text) !important;
+}
+.portal-app.portal-app:has(.home-main) .account-entry a:first-of-type:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #fff !important;
+}
+.portal-app.portal-app:has(.home-main) .account-entry a:last-of-type {
+  border: 1px solid rgba(110, 168, 255, 0.30) !important;
+  background: linear-gradient(135deg, #6EA8FF 0%, #8B7CF6 100%) !important;
+  color: #08101F !important;
+  box-shadow: 0 4px 18px rgba(110, 168, 255, 0.28) !important;
+}
+.portal-app.portal-app:has(.home-main) .account-entry a:last-of-type:hover {
+  background: linear-gradient(135deg, #8BBCFF 0%, #9E90F8 100%) !important;
+}
+.portal-app.portal-app:has(.home-main) .account-trigger {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--aurora-text) !important;
+}
+.portal-app.portal-app:has(.home-main) .account-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 关掉原来的星空装饰层（两种模式都不需要）*/
+.portal-app .portal-header::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   3. 首页 Hero 区：沉浸式深色 + 玻璃侧栏
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .home-main { padding-top: 24px !important; }
+
+/* 左侧分类：玻璃面板 */
+.portal-app .home-categories {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: var(--aurora-text) !important;
+}
+.portal-app .home-categories h2 { color: var(--aurora-text-3) !important; letter-spacing: 0.06em !important; }
+.portal-app .home-categories a {
+  color: var(--aurora-text-2) !important;
+  border-radius: 10px !important;
+  margin: 0 8px !important;
+  padding: 11px 17px !important;
+  transition: color var(--aurora-fast) var(--aurora-ease),
+              background var(--aurora-fast) var(--aurora-ease) !important;
+}
+.portal-app .home-categories a:hover,
+.portal-app .home-categories a:focus-visible {
+  color: #fff !important;
+  background: rgba(110, 168, 255, 0.12) !important;
+}
+.portal-app .home-categories svg { stroke: currentColor !important; opacity: 0.55 !important; }
+
+/* 轮播：大圆角 + 深色描边 */
+.portal-app .hero-carousel {
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.portal-app .hero-copy h1 {
+  color: #fff !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35) !important;
+}
+.portal-app .hero-label { color: var(--aurora-blue) !important; letter-spacing: 0.14em !important; }
+.portal-app .hero-description { color: rgba(255, 255, 255, 0.72) !important; }
+.portal-app .hero-cta {
+  background: rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: #fff !important;
+  transition: all var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .hero-cta:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* 右侧院校卡：玻璃 */
+.portal-app .featured-school-link {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .featured-school-link:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(110, 168, 255, 0.32) !important;
+}
+.portal-app .featured-school-label { color: var(--aurora-blue) !important; }
+.portal-app .featured-school-copy h2 { color: #fff !important; }
+.portal-app .featured-school-copy p { color: var(--aurora-text-2) !important; }
+.portal-app .featured-school-action { color: var(--aurora-blue) !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   4. 推广卡片：悬停浮起 + 蓝色光边
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .promotion-tile {
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: var(--aurora-deep) !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease),
+              box-shadow var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .promotion-tile:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(110, 168, 255, 0.34) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34), 0 0 30px rgba(110, 168, 255, 0.12) !important;
+}
+.portal-app .promotion-tile > div {
+  background: linear-gradient(180deg, rgba(8, 11, 18, 0.30) 0%, rgba(8, 11, 18, 0.86) 72%) !important;
+}
+.portal-app .promotion-tile h2 { color: #fff !important; }
+.portal-app .promotion-tile p { color: var(--aurora-text-2) !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   5. 首页目录区：切到浅色，制造节奏变化（方案强调的核心）
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .home-directory {
+  margin-top: 56px !important;
+  background: var(--aurora-mist) !important;
+  border-radius: var(--aurora-r-lg) !important;
+  padding: 42px 40px !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+}
+.portal-app .directory-heading h2 { color: var(--aurora-ink) !important; font-weight: 600 !important; }
+.portal-app .directory-heading p { color: var(--aurora-ink-2) !important; }
+.portal-app .directory-links {
+  background: var(--aurora-haze-line) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  gap: 1px !important;
+}
+.portal-app .directory-links a {
+  background: var(--aurora-white) !important;
+  color: var(--aurora-ink) !important;
+  transition: background var(--aurora-fast) var(--aurora-ease),
+              color var(--aurora-fast) var(--aurora-ease) !important;
+}
+.portal-app .directory-links a:hover {
+  background: #EEF4FF !important;
+  color: var(--aurora-blue-deep) !important;
+}
+.portal-app .directory-links a > span:not(.directory-arrow) { color: var(--aurora-ink-2) !important; }
+.portal-app .directory-arrow { color: #B9C6D8 !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   6. 页脚：深色收尾
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app > .portal-footer {
+  background: #05080E !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.portal-app > .portal-footer a { color: var(--aurora-blue) !important; }
+.portal-app > .portal-footer p,
+.portal-app > .portal-footer > div > span { color: var(--aurora-text-3) !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   7. 滚动渐入（IntersectionObserver 由 App.vue 负责加 .aurora-in）
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes aurora-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.aurora-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--aurora-slow) var(--aurora-ease),
+              transform var(--aurora-slow) var(--aurora-ease);
+}
+.aurora-reveal.aurora-in { opacity: 1; transform: none; }
+
+/* ══════════════════════════════════════════════════════════════════
+   8. 无障碍：尊重减少动效
+   ══════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .portal-app .promotion-tile:hover,
+  .portal-app .featured-school-link:hover,
+  .portal-app .hero-cta:hover { transform: none !important; }
+  .aurora-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   10. 清掉「星轨书院」的鎏金装饰，统一成 Aurora 科技蓝
+   （这些金色来自 academy-sidebar.css，覆盖不改原文件）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 侧栏外框：金色双层描边 → 玻璃面板 */
+.portal-app .home-categories {
+  border: 1px solid rgba(110, 168, 255, 0.20) !important;
+  border-radius: var(--aurora-r-md) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 菱形徽标：金色 → 科技蓝 */
+.portal-app .academy-side-emblem {
+  color: var(--aurora-blue) !important;
+  border-color: rgba(110, 168, 255, 0.48) !important;
+  box-shadow: 0 0 14px rgba(110, 168, 255, 0.26) !important;
+  text-shadow: none !important;
+}
+
+/* 各类金色小符号 */
+.portal-app .academy-side-spark,
+.portal-app .academy-side-divider,
+.portal-app .academy-side-footer,
+.portal-app .academy-side-symbol {
+  color: rgba(110, 168, 255, 0.68) !important;
+  text-shadow: none !important;
+}
+
+/* 金色分隔线 → 蓝色渐隐线 */
+.portal-app .academy-side-divider::before,
+.portal-app .academy-side-divider::after,
+.portal-app .academy-side-footer span {
+  background: linear-gradient(90deg, transparent, rgba(110, 168, 255, 0.40), transparent) !important;
+  box-shadow: none !important;
+}
+
+/* 悬停左侧竖条：金色 → 科技蓝 */
+.portal-app .academy-side-links a:hover,
+.portal-app .academy-side-links a:focus-visible {
+  color: #fff !important;
+  background: linear-gradient(90deg, rgba(110, 168, 255, 0.16), rgba(110, 168, 255, 0.05)) !important;
+  border-color: rgba(110, 168, 255, 0.34) !important;
+  box-shadow: inset 3px 0 var(--aurora-blue) !important;
+}
+.portal-app .academy-side-links a:focus-visible { outline-color: var(--aurora-blue) !important; }
+.portal-app .academy-side-links svg { stroke: currentColor !important; }
+
+/* 侧栏标题：宋体金色 → 无衬线白色 */
+.portal-app .academy-side-head h2 {
+  color: #fff !important;
+  font-family: inherit !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+}
+.portal-app .academy-side-head small { color: var(--aurora-text-3) !important; }
+
+/* hero 四角金色画框 + 星光：Aurora 不要画框，改成极细蓝色描边 */
+.portal-app .home-feature .hero-carousel::after {
+  content: '' !important;
+  border: 1px solid rgba(110, 168, 255, 0.22) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
+  background: none !important;
+}
+.portal-app .home-feature .hero-carousel::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* hero 金色按钮 → 玻璃按钮 */
+.portal-app .home-feature .hero-poster .hero-cta {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+.portal-app .home-feature .hero-poster:hover .hero-cta {
+  background: rgba(255, 255, 255, 0.20) !important;
+  border-color: rgba(255, 255, 255, 0.44) !important;
+}
+
+/* hero 文案：金色标签 → 科技蓝 */
+.portal-app .home-feature .hero-poster .hero-label {
+  color: var(--aurora-blue) !important;
+  letter-spacing: 0.14em !important;
+}
+.portal-app .home-feature .hero-poster,
+.portal-app .home-feature .hero-poster h1 { color: #fff !important; }
+.portal-app .home-feature .hero-poster .hero-description { color: rgba(255, 255, 255, 0.74) !important; }
+
+/* 轮播箭头 */
+.portal-app .home-feature .carousel-arrow { color: rgba(255, 255, 255, 0.82) !important; }
+.portal-app .home-feature .carousel-arrow:hover { background: rgba(110, 168, 255, 0.20) !important; }
+
+/* 院校卡的 ✦ 前缀 */
+.portal-app .featured-school-label::before { color: var(--aurora-blue) !important; }
+
+/* hero 遮罩加深：让标题文字从建筑照片里"浮"出来 */
+.portal-app .home-feature .hero-poster::after {
+  background: linear-gradient(90deg,
+    rgba(8, 11, 18, 0.94) 0%,
+    rgba(10, 16, 28, 0.84) 30%,
+    rgba(12, 20, 34, 0.46) 56%,
+    rgba(12, 20, 34, 0.10) 100%) !important;
+}
+@media (max-width: 560px) {
+  .portal-app .home-feature .hero-poster::after {
+    background: linear-gradient(90deg,
+      rgba(8, 11, 18, 0.95) 0%,
+      rgba(10, 16, 28, 0.80) 46%,
+      rgba(12, 20, 34, 0.26) 100%) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   11. 响应式
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 980px) {
+  .portal-app .home-categories { border-radius: var(--aurora-r-sm) !important; }
+}
+@media (max-width: 850px) {
+  .portal-app .home-feature { border-radius: var(--aurora-r-md) !important; }
+}
+@media (max-width: 560px) {
+  .portal-app .heme-feature .hero-carousel::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04) !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   12. Aurora 首页新增区块
+   视觉节奏：深色 hero → 深色数据条 → 浅色功能矩阵 → 浅色流程 → 深色来源
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 通用：新区块跨越 home-main 的两列 */
+.portal-app .aurora-stats,
+.portal-app .aurora-capabilities,
+.portal-app .aurora-flow,
+.portal-app .aurora-sources {
+  grid-column: 1 / -1;
+  margin-top: 28px;
+}
+
+.aurora-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aurora-blue);
+  margin-bottom: 12px;
+}
+
+.aurora-section-head { max-width: 660px; margin-bottom: 34px; }
+.aurora-section-head h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.28;
+  margin-bottom: 12px;
+}
+.aurora-section-head p {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--aurora-text-2);
+}
+
+/* ── 12.1 数据概览（深色玻璃）── */
+.portal-app .aurora-stats {
+  padding: 38px 40px 34px;
+  border-radius: var(--aurora-r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+.portal-app .aurora-stats .aurora-stats-lead { max-width: 660px; margin-bottom: 26px; }
+.portal-app .aurora-stats .aurora-stats-lead h2 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.aurora-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--aurora-r-md);
+  overflow: hidden;
+}
+.aurora-stats-grid > div {
+  background: rgba(10, 14, 22, 0.55);
+  padding: 20px 22px;
+}
+.aurora-stats-grid dt {
+  font-size: 12px;
+  color: var(--aurora-text-3);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+.aurora-stats-grid dd {
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.aurora-stats-grid dd span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--aurora-text-3);
+  margin-left: 3px;
+}
+
+/* ── 12.2 功能矩阵（浅色区，节奏转折）── */
+.portal-app .aurora-capabilities {
+  padding: 56px 48px 52px;
+  border-radius: var(--aurora-r-lg);
+  background: var(--aurora-mist);
+  border: 1px solid var(--aurora-haze-line);
+}
+.portal-app .aurora-capabilities .aurora-eyebrow { color: var(--aurora-blue-deep); }
+.portal-app .aurora-capabilities .aurora-section-head h2 { color: var(--aurora-ink); }
+.portal-app .aurora-capabilities .aurora-section-head p { color: var(--aurora-ink-2); }
+
+.aurora-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.aurora-cap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 22px;
+  min-height: 172px;
+  border-radius: var(--aurora-r-md);
+  background: var(--aurora-white);
+  border: 1px solid var(--aurora-haze-line);
+  text-decoration: none;
+  color: var(--aurora-ink);
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease),
+              box-shadow var(--aurora-base) var(--aurora-ease);
+}
+.aurora-cap:hover {
+  transform: translateY(-3px);
+  border-color: rgba(64, 94, 155, 0.32);
+  box-shadow: 0 12px 32px rgba(40, 70, 110, 0.10);
+}
+/* 大卡：冲稳保，占两列两行 */
+.aurora-cap-hero {
+  grid-column: span 2;
+  grid-row: span 2;
+  min-height: 100%;
+  padding: 32px 32px 28px;
+  background: linear-gradient(150deg, #1A2740 0%, #0E1828 100%);
+  border-color: rgba(110, 168, 255, 0.22);
+  color: #fff;
+}
+.aurora-cap-hero:hover {
+  border-color: rgba(110, 168, 255, 0.48);
+  box-shadow: 0 18px 48px rgba(10, 20, 40, 0.34), 0 0 40px rgba(110, 168, 255, 0.12);
+}
+.aurora-cap-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  background: rgba(110, 168, 255, 0.16);
+  border: 1px solid rgba(110, 168, 255, 0.30);
+  color: var(--aurora-blue);
+  margin-bottom: 16px;
+}
+.aurora-cap h3 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-bottom: 9px;
+}
+.aurora-cap-hero h3 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 6px 0 14px;
+}
+.aurora-cap p {
+  font-size: 13px;
+  line-height: 1.78;
+  color: var(--aurora-ink-2);
+  margin-bottom: 18px;
+}
+.aurora-cap-hero p {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 420px;
+  margin-bottom: auto;
+}
+.aurora-cap-arrow {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 15px;
+  color: rgba(64, 94, 155, 0.55);
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              color var(--aurora-base) var(--aurora-ease);
+}
+.aurora-cap:hover .aurora-cap-arrow {
+  transform: translateX(4px);
+  color: var(--aurora-blue-deep);
+}
+.aurora-cap-hero .aurora-cap-arrow {
+  font-size: 20px;
+  color: var(--aurora-blue);
+  margin-top: 22px;
+}
+.aurora-cap-hero:hover .aurora-cap-arrow { color: #fff; }
+
+/* ── 12.3 使用流程（浅色）── */
+.portal-app .aurora-flow {
+  padding: 56px 48px 52px;
+  border-radius: var(--aurora-r-lg);
+  background: var(--aurora-white);
+  border: 1px solid var(--aurora-haze-line);
+}
+.portal-app .aurora-flow .aurora-eyebrow { color: var(--aurora-blue-deep); }
+.portal-app .aurora-flow .aurora-section-head h2 { color: var(--aurora-ink); }
+.portal-app .aurora-flow .aurora-section-head p { color: var(--aurora-ink-2); }
+
+.aurora-flow-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--aurora-haze-line);
+}
+.aurora-flow-steps li {
+  position: relative;
+  padding: 30px 32px 0 0;
+  border-right: 1px solid var(--aurora-haze-line);
+}
+.aurora-flow-steps li:last-child { border-right: 0; padding-right: 0; }
+.aurora-flow-steps li:not(:first-child) { padding-left: 32px; }
+.aurora-flow-num {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--aurora-blue-deep);
+  margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.aurora-flow-steps h3 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--aurora-ink);
+  margin-bottom: 10px;
+}
+.aurora-flow-steps p {
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--aurora-ink-2);
+}
+
+/* ── 12.4 数据来源（深色收尾）── */
+.portal-app .aurora-sources {
+  padding: 52px 48px 46px;
+  border-radius: var(--aurora-r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(ellipse 58% 60% at 88% 8%, rgba(110, 168, 255, 0.09) 0%, transparent 62%),
+    rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+.portal-app .aurora-sources .aurora-section-head h2 { color: #fff; }
+
+.aurora-src-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+.aurora-src-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 20px 24px 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.aurora-src-item:nth-child(1), .aurora-src-item:nth-child(2) { border-top: 0; }
+.aurora-src-item:nth-child(even) { padding-left: 24px; }
+.aurora-src-dot {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--aurora-blue);
+  flex-shrink: 0;
+  min-height: 34px;
+}
+.aurora-src-item strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 5px;
+}
+.aurora-src-item small {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--aurora-text-3);
+}
+
+/* ── 12.5 响应式 ── */
+@media (max-width: 1180px) {
+  .aurora-cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aurora-cap-hero { grid-column: span 2; grid-row: auto; min-height: 240px; }
+  .aurora-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .portal-app .aurora-stats,
+  .portal-app .aurora-capabilities,
+  .portal-app .aurora-flow,
+  .portal-app .aurora-sources { padding: 34px 24px; margin-top: 20px; }
+  .aurora-cap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aurora-cap-hero { grid-column: span 2; }
+  .aurora-flow-steps { grid-template-columns: 1fr; }
+  .aurora-flow-steps li {
+    border-right: 0;
+    border-bottom: 1px solid var(--aurora-haze-line);
+    padding: 24px 0;
+  }
+  .aurora-flow-steps li:not(:first-child) { padding-left: 0; }
+  .aurora-flow-steps li:last-child { border-bottom: 0; }
+  .aurora-src-list { grid-template-columns: 1fr; }
+  .aurora-src-item:nth-child(even) { padding-left: 0; }
+  .aurora-src-item:nth-child(2) { border-top: 1px solid rgba(255,255,255,.07); }
+}
+@media (max-width: 600px) {
+  .aurora-cap-grid { grid-template-columns: 1fr; }
+  .aurora-cap-hero { grid-column: span 1; }
+  .aurora-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   13. 查询类页面统一（院校库 / 历年录取 / 一分一段 / 专业组 / 资源库 / 冲稳保）
+   把「浅蓝渐变 + 深蓝表头 + 金色点缀」统一为「雾白 + 白卡片 + 科技蓝」
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 13.1 页面底色：浅蓝渐变 → 雾白 */
+.portal-app.portal-app:has(.column-theme) {
+  background:
+    radial-gradient(ellipse 62% 46% at 84% 2%, rgba(110, 168, 255, 0.07) 0%, transparent 62%),
+    var(--aurora-mist) !important;
+  background-attachment: fixed !important;
+}
+
+/* 13.2 面包屑 */
+.portal-app .column-theme { color: var(--aurora-ink) !important; }
+.portal-app .column-theme .portal-breadcrumb,
+.portal-app .column-theme .portal-breadcrumb a { color: var(--aurora-ink-2) !important; }
+.portal-app .column-theme .portal-breadcrumb a:hover { color: var(--aurora-blue-deep) !important; }
+
+/* 13.3 页头：去掉金色边框与 ✧ 装饰，改深色科技块 */
+.portal-app .column-theme:not(.school-theme) > .query-heading {
+  border: 1px solid rgba(110, 168, 255, 0.18) !important;
+  border-radius: var(--aurora-r-md) !important;
+  background:
+    radial-gradient(ellipse 70% 90% at 88% 6%, rgba(110, 168, 255, 0.14) 0%, transparent 62%),
+    linear-gradient(140deg, #101B2D 0%, #0A1220 100%) !important;
+  box-shadow: 0 10px 30px rgba(10, 20, 40, 0.16) !important;
+}
+.portal-app .column-theme:not(.school-theme) > .query-heading::after {
+  content: none !important;
+  display: none !important;
+}
+.portal-app .column-theme:not(.school-theme) > .query-heading h1 {
+  color: #fff !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+.portal-app .column-theme:not(.school-theme) > .query-heading p { color: var(--aurora-text-2) !important; }
+
+/* 13.4 提示条 */
+.portal-app .column-theme .notice,
+.portal-app .column-theme .resource-notice {
+  color: var(--aurora-ink-2) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: var(--aurora-haze-line) !important;
+  border-left-color: var(--aurora-blue) !important;
+  border-radius: var(--aurora-r-sm) !important;
+}
+
+/* 13.5 筛选面板：浅蓝渐变 → 白卡片 */
+.portal-app .column-theme .data-filters,
+.portal-app .column-theme .resource-filter,
+.portal-app .column-theme .plan-form {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.05) !important;
+}
+.portal-app .column-theme :is(.data-filters, .resource-filter, .plan-form) label {
+  color: var(--aurora-ink-2) !important;
+}
+.portal-app .column-theme :is(.data-filters, .resource-filter, .plan-form) :is(input:not([type=checkbox]), select) {
+  background: var(--aurora-mist) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: var(--aurora-ink) !important;
+}
+.portal-app .column-theme :is(.data-filters, .resource-filter, .plan-form) :is(input, select):focus {
+  background: #fff !important;
+  border-color: var(--aurora-blue-deep) !important;
+  box-shadow: 0 0 0 3px rgba(64, 94, 155, 0.13) !important;
+}
+.portal-app .column-theme :is(input, select)::placeholder { color: #9AA8BA !important; }
+
+/* 13.6 主按钮：深蓝 → 科技蓝渐变 */
+.portal-app .column-theme :is(.data-filters .primary, .resource-primary, .plan-submit button) {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  border-radius: var(--aurora-r-sm) !important;
+  box-shadow: 0 3px 14px rgba(64, 94, 155, 0.22) !important;
+  transition: filter var(--aurora-fast) var(--aurora-ease),
+              transform var(--aurora-fast) var(--aurora-ease) !important;
+}
+.portal-app .column-theme :is(.data-filters .primary, .resource-primary, .plan-submit button):hover:not(:disabled) {
+  filter: brightness(1.08) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* 13.7 表格：浅蓝 → 白底 + 灰表头 + 细边 */
+.portal-app .column-theme :is(.data-table-wrap, .resource-table-wrap) {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.04) !important;
+}
+.portal-app .column-theme :is(.data-table, .resource-table-wrap table) th {
+  background: #F0F3F8 !important;
+  color: var(--aurora-ink-2) !important;
+  border-color: var(--aurora-haze-line) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+.portal-app .column-theme :is(.data-table, .resource-table-wrap table) td {
+  border-color: #EDF1F6 !important;
+  color: var(--aurora-ink) !important;
+}
+.portal-app .column-theme .data-table tbody tr:nth-child(even),
+.portal-app .column-theme .resource-table-wrap tbody tr:nth-child(even) { background: #FAFBFD !important; }
+.portal-app .column-theme .data-table tbody tr:hover,
+.portal-app .column-theme .resource-table-wrap tbody tr:hover { background: #F0F6FF !important; }
+.portal-app .column-theme .data-table .unknown-value { color: #9AA8BA !important; }
+.portal-app .column-theme :is(.result-caption, .resource-table-caption) { color: var(--aurora-ink-2) !important; }
+
+/* 13.8 标签页 / 分页 */
+.portal-app .column-theme :is(.data-tabs, .resource-tabs) { border-color: var(--aurora-haze-line) !important; }
+.portal-app .column-theme :is(.data-tabs, .resource-tabs) button { color: var(--aurora-ink-2) !important; }
+.portal-app .column-theme :is(.data-tabs, .resource-tabs) button.active {
+  color: var(--aurora-ink) !important;
+  border-color: var(--aurora-blue) !important;
+  font-weight: 600 !important;
+}
+.portal-app .column-theme .pagination .ghost {
+  background: var(--aurora-white) !important;
+  color: var(--aurora-ink-2) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-sm) !important;
+}
+.portal-app .column-theme .pagination .ghost:hover:not(:disabled) {
+  color: var(--aurora-blue-deep) !important;
+  border-color: rgba(64, 94, 155, 0.34) !important;
+}
+
+/* 13.9 资源库 / 冲稳保的介绍卡 */
+.portal-app .column-theme :is(.resource-intro, .plan-intro) {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+}
+.portal-app .column-theme :is(.resource-intro h2, .plan-intro h2) { color: var(--aurora-ink) !important; }
+.portal-app .column-theme :is(.resource-count strong, .plan-scope strong, .resource-kicker) {
+  color: var(--aurora-blue-deep) !important;
+}
+.portal-app .column-theme :is(.resource-results, .plan-basis, .plan-method, .rank-chart-card) {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.04) !important;
+}
+.portal-app .column-theme .resource-row { border-color: #EDF1F6 !important; }
+.portal-app .column-theme .resource-file-icon:not(.csv) {
+  background: #EAF1FC !important;
+  color: var(--aurora-blue-deep) !important;
+}
+.portal-app .column-theme .resource-file-icon.csv { background: #E6F4EC !important; }
+
+/* 13.10 冲稳保 */
+.portal-app .column-theme .plan-tag {
+  color: #6E5316 !important;
+  background: #F6EED9 !important;
+  border-radius: 6px !important;
+}
+.portal-app .column-theme .plan-subjects button {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: var(--aurora-ink-2) !important;
+}
+.portal-app .column-theme .plan-subjects button.selected {
+  background: #EAF1FC !important;
+  border-color: rgba(64, 94, 155, 0.42) !important;
+  color: var(--aurora-blue-deep) !important;
+  font-weight: 600 !important;
+}
+.portal-app .column-theme .plan-school {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+}
+
+/* 13.11 焦点框统一科技蓝 */
+.portal-app .column-theme :is(a, button, input, select, summary):focus-visible {
+  outline: 3px solid rgba(64, 94, 155, 0.55) !important;
+  outline-offset: 2px !important;
+}
+
+/* 13.12 页脚（查询页） */
+.portal-app.portal-app:has(.column-theme) > .portal-footer,
+.portal-app.portal-app:has(.column-theme) > .portal-footer a { color: var(--aurora-ink-2) !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   14. 院校库 / 院校详情：去掉鎏金框架，统一科技蓝
+   （note：院校库同时带 column-theme 和 school-theme，
+     上面 13 节的 :not(.school-theme) 覆盖不到它，这里单独处理）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 14.1 页面底色 */
+.portal-app.portal-app:has(.school-theme) {
+  background:
+    radial-gradient(ellipse 62% 46% at 84% 2%, rgba(110, 168, 255, 0.07) 0%, transparent 62%),
+    var(--aurora-mist) !important;
+  background-attachment: fixed !important;
+}
+.portal-app .school-theme { color: var(--aurora-ink) !important; }
+.portal-app .school-theme .portal-breadcrumb,
+.portal-app .school-theme .portal-breadcrumb a { color: var(--aurora-ink-2) !important; }
+
+/* 14.2 院校库页头 */
+.portal-app .school-catalog-theme > .query-heading {
+  position: relative;
+  padding: 30px 34px;
+  border: 1px solid rgba(110, 168, 255, 0.18) !important;
+  border-radius: var(--aurora-r-md) !important;
+  background:
+    radial-gradient(ellipse 70% 90% at 88% 6%, rgba(110, 168, 255, 0.14) 0%, transparent 62%),
+    linear-gradient(140deg, #101B2D 0%, #0A1220 100%) !important;
+  box-shadow: 0 10px 30px rgba(10, 20, 40, 0.16) !important;
+}
+.portal-app .school-catalog-theme > .query-heading::after {
+  content: none !important;
+  display: none !important;
+}
+.portal-app .school-catalog-theme > .query-heading h1 { color: #fff !important; font-weight: 700 !important; }
+.portal-app .school-catalog-theme > .query-heading p { color: var(--aurora-text-2) !important; }
+
+/* 14.3 提示条 / 筛选面板 / 主按钮 */
+.portal-app .school-catalog-theme .notice {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: var(--aurora-haze-line) !important;
+  border-left-color: var(--aurora-blue) !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: var(--aurora-r-sm) !important;
+}
+.portal-app .school-catalog-theme .data-filters {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.05) !important;
+}
+.portal-app .school-catalog-theme .data-filters label { color: var(--aurora-ink-2) !important; }
+.portal-app .school-catalog-theme .data-filters :is(input:not([type=checkbox]), select) {
+  background: var(--aurora-mist) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: var(--aurora-ink) !important;
+}
+.portal-app .school-catalog-theme .data-filters :is(input, select):focus {
+  background: #fff !important;
+  border-color: var(--aurora-blue-deep) !important;
+  box-shadow: 0 0 0 3px rgba(64, 94, 155, 0.13) !important;
+}
+.portal-app .school-catalog-theme .data-filters .primary {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  border-radius: var(--aurora-r-sm) !important;
+  box-shadow: 0 3px 14px rgba(64, 94, 155, 0.22) !important;
+}
+.portal-app .school-catalog-theme .result-caption { color: var(--aurora-ink-2) !important; }
+
+/* 14.4 院校卡片：金色左边框 → 科技蓝 */
+.portal-app .school-catalog-theme .school-card {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-left: 3px solid var(--aurora-blue) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.04) !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease),
+              box-shadow var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .school-catalog-theme .school-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--aurora-haze-line) !important;
+  border-left-color: #6EA8FF !important;
+  box-shadow: 0 10px 28px rgba(40, 70, 110, 0.10) !important;
+}
+.portal-app .school-catalog-theme .school-tags > span {
+  background: #EEF2F8 !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: 6px !important;
+}
+.portal-app .school-catalog-theme .school-tags .school-tag-featured {
+  background: #EAF1FC !important;
+  color: var(--aurora-blue-deep) !important;
+}
+.portal-app .school-catalog-theme .school-card-actions button {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: var(--aurora-ink-2) !important;
+}
+.portal-app .school-catalog-theme .school-card-actions button:hover {
+  border-color: rgba(64, 94, 155, 0.34) !important;
+  color: var(--aurora-blue-deep) !important;
+  background: #F7FAFF !important;
+}
+.portal-app .school-catalog-theme .school-card-actions .school-detail-button {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+.portal-app .school-catalog-theme .school-card-actions .school-detail-button:hover {
+  filter: brightness(1.08) !important;
+  color: #fff !important;
+}
+
+/* 14.5 院校详情页头 */
+.portal-app .school-detail-theme .sp-heading {
+  border: 1px solid rgba(110, 168, 255, 0.18) !important;
+  border-radius: var(--aurora-r-md) !important;
+  background:
+    radial-gradient(ellipse 70% 90% at 86% 8%, rgba(110, 168, 255, 0.13) 0%, transparent 62%),
+    linear-gradient(140deg, #101B2D 0%, #0A1220 100%) !important;
+  box-shadow: 0 10px 30px rgba(10, 20, 40, 0.16) !important;
+}
+.portal-app .school-detail-theme .sp-heading h1 { color: #fff !important; }
+.portal-app .school-detail-theme .sp-heading .sp-eyebrow { color: var(--aurora-blue) !important; }
+.portal-app .school-detail-theme .sp-heading .sp-location { color: var(--aurora-text-2) !important; }
+.portal-app .school-detail-theme .sp-heading .sp-tags span {
+  background: rgba(110, 168, 255, 0.12) !important;
+  border-color: rgba(110, 168, 255, 0.28) !important;
+  color: var(--aurora-blue) !important;
+}
+.portal-app .school-detail-theme .sp-heading-actions button {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-r-sm) !important;
+}
+.portal-app .school-detail-theme .sp-heading-actions .sp-primary {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+.portal-app .school-detail-theme .sp-back button { color: var(--aurora-ink-2) !important; }
+
+/* 14.6 院校详情内容区 */
+.portal-app .school-detail-theme .sp-hero {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+}
+.portal-app .school-detail-theme .sp-hero-info {
+  background: var(--aurora-mist) !important;
+}
+.portal-app .school-detail-theme .sp-facts { border-color: var(--aurora-haze-line) !important; }
+.portal-app .school-detail-theme .sp-facts span { color: var(--aurora-ink-2) !important; }
+.portal-app .school-detail-theme .sp-tabs {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  padding: 3px 8px;
+}
+.portal-app .school-detail-theme .sp-tabs button { color: var(--aurora-ink-2) !important; }
+.portal-app .school-detail-theme .sp-tabs button.active {
+  color: var(--aurora-blue-deep) !important;
+  border-color: var(--aurora-blue) !important;
+  font-weight: 600 !important;
+}
+.portal-app .school-detail-theme .sp-tabs small { color: var(--aurora-ink-2) !important; }
+.portal-app .school-detail-theme :is(.sp-card, .school-intro, .sp-main-content > .panel) {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  box-shadow: 0 1px 3px rgba(40, 70, 110, 0.04) !important;
+}
+.portal-app .school-detail-theme .sp-section-title h2,
+.portal-app .school-detail-theme .sp-sidebar h2 { color: var(--aurora-ink) !important; }
+.portal-app .school-detail-theme .sp-section-title .sp-eyebrow,
+.portal-app .school-detail-theme .sp-sidebar .sp-eyebrow { color: var(--aurora-blue-deep) !important; }
+.portal-app .school-detail-theme .sp-explore { background: var(--aurora-mist) !important; }
+.portal-app .school-detail-theme :is(.sp-empty, .sp-job-grid > div) { background: #F7F9FC !important; }
+
+/* 14.7 焦点框 */
+.portal-app .school-theme :is(a, button, input, select, summary):focus-visible {
+  outline: 3px solid rgba(64, 94, 155, 0.55) !important;
+  outline-offset: 2px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   15. 冲稳保：黄色警示条与标签 → Aurora 风格
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 警示条：暖黄 → 中性底色 + 蓝色左边条（保留"提示"语义，去掉暖色） */
+.portal-app .column-theme .plan-notice,
+.portal-app .plan-notice {
+  background: #F4F7FC !important;
+  border-left: 4px solid var(--aurora-blue) !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: var(--aurora-r-sm) !important;
+  line-height: 1.8 !important;
+}
+
+/* 「试点参考」标签：浅黄 → 科技蓝 */
+.portal-app .column-theme .plan-tag,
+.portal-app .plan-tag {
+  background: #EAF1FC !important;
+  color: var(--aurora-blue-deep) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+}
+
+/* 介绍卡：浅蓝 → 白 */
+.portal-app .plan-intro {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+}
+.portal-app .plan-intro h2 { color: var(--aurora-ink) !important; }
+.portal-app .plan-intro p { color: var(--aurora-ink-2) !important; }
+.portal-app .plan-scope strong { color: var(--aurora-blue-deep) !important; }
+.portal-app .plan-scope span { color: var(--aurora-ink-2) !important; }
+
+/* 表单输入 */
+.portal-app .plan-form-grid input,
+.portal-app .plan-form-grid select {
+  background: var(--aurora-mist) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--aurora-r-sm) !important;
+  color: var(--aurora-ink) !important;
+}
+.portal-app .plan-form-grid input:focus,
+.portal-app .plan-form-grid select:focus {
+  background: #fff !important;
+  border-color: var(--aurora-blue-deep) !important;
+  box-shadow: 0 0 0 3px rgba(64, 94, 155, 0.13) !important;
+}
+.portal-app .plan-form-heading h3 { color: var(--aurora-ink) !important; }
+.portal-app .plan-form-heading p { color: var(--aurora-ink-2) !important; }
+.portal-app .plan-form-grid label { color: var(--aurora-ink-2) !important; }
+
+/* 提交按钮 */
+.portal-app .plan-submit > button,
+.portal-app .plan-submit button[type="submit"] {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  border-radius: var(--aurora-r-sm) !important;
+  box-shadow: 0 3px 14px rgba(64, 94, 155, 0.22) !important;
+}
+
+/* 分档卡片：保留红蓝绿语义色，只统一底色与圆角 */
+.portal-app .plan-school,
+.portal-app .plan-group,
+.portal-app .plan-card {
+  border-radius: var(--aurora-r-md) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   16. 热门专业：保留深色星空（这是该页的视觉特色），
+       但把鎏金换成科技蓝，与 Aurora 品牌色统一
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 标题卡：金边 → 蓝边 */
+.portal-app .popular-majors:not(.popular-preview) .popular-heading {
+  border: 1px solid rgba(110, 168, 255, 0.22) !important;
+  border-radius: var(--aurora-r-md) !important;
+  background:
+    radial-gradient(ellipse 70% 90% at 88% 6%, rgba(110, 168, 255, 0.12) 0%, transparent 62%),
+    linear-gradient(140deg, #101B2D 0%, #0A1220 100%) !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-heading h2 {
+  color: #fff !important;
+  font-family: inherit !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-heading-ornament {
+  color: var(--aurora-blue) !important;
+  text-shadow: 0 0 14px rgba(110, 168, 255, 0.55) !important;
+}
+
+/* 周期切换：金色渐变 → 科技蓝 */
+.portal-app .popular-majors:not(.popular-preview) .popular-periods .active {
+  color: #fff !important;
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-periods button:hover,
+.portal-app .popular-majors:not(.popular-preview) .popular-refresh:hover {
+  border-color: rgba(110, 168, 255, 0.44) !important;
+  color: #fff !important;
+}
+
+/* 搜索按钮 */
+.portal-app .popular-majors:not(.popular-preview) .popular-search button {
+  color: #fff !important;
+  border-color: transparent !important;
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  font-weight: 600 !important;
+}
+
+/* 来源条链接 */
+.portal-app .popular-majors:not(.popular-preview) .popular-source-bar a { color: var(--aurora-blue) !important; }
+.portal-app .popular-majors:not(.popular-preview) .popular-source-bar .popular-cache-stale { color: #FFB86B !important; }
+
+/* 专业卡片：金边 → 蓝边 */
+.portal-app .popular-majors:not(.popular-preview) .popular-item {
+  border: 1px solid rgba(110, 168, 255, 0.16) !important;
+  border-radius: var(--aurora-r-md) !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-item:hover {
+  border-color: rgba(110, 168, 255, 0.42) !important;
+  background: linear-gradient(120deg, rgba(26, 45, 72, 0.97), rgba(16, 32, 54, 0.97)) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* 排名数字 / 计数 / 链接 / 进度条：金色 → 科技蓝 */
+.portal-app .popular-majors:not(.popular-preview) .popular-top-rank {
+  color: var(--aurora-blue) !important;
+  text-shadow: 0 0 15px rgba(110, 168, 255, 0.42) !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-count strong { color: var(--aurora-blue) !important; }
+.portal-app .popular-majors:not(.popular-preview) .popular-item-link { color: var(--aurora-blue) !important; }
+.portal-app .popular-majors:not(.popular-preview) .popular-meter > span {
+  background: linear-gradient(90deg, #405E9B, #6EA8FF) !important;
+  box-shadow: 0 0 8px rgba(110, 168, 255, 0.55) !important;
+}
+.portal-app .popular-majors:not(.popular-preview) .popular-item-name strong { color: #F2F6FC !important; }
+
+/* 页脚（该页的 :global 页脚） */
+.portal-app:has(.popular-majors:not(.popular-preview)) > .portal-footer {
+  background: #05080E !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   17. 热门专业的加载动画：金色星轨 → 科技蓝星轨
+   （保留游戏加载的仪式感，只换色）
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .popular-loading-ring-outer {
+  border-color: rgba(110, 168, 255, 0.42) !important;
+  border-top-color: var(--aurora-blue) !important;
+}
+.portal-app .popular-loading-ring-mid {
+  border-color: rgba(110, 168, 255, 0.30) !important;
+  border-top-color: #8B7CF6 !important;
+}
+.portal-app .popular-loading-ring-inner {
+  border-color: rgba(110, 168, 255, 0.24) !important;
+  border-top-color: var(--aurora-blue) !important;
+}
+.portal-app .popular-loading-core {
+  background: radial-gradient(circle, rgba(110, 168, 255, 0.42) 0%, rgba(110, 168, 255, 0.12) 45%, transparent 70%) !important;
+  box-shadow: 0 0 30px rgba(110, 168, 255, 0.42) !important;
+}
+.portal-app .popular-loading-core::after {
+  background: var(--aurora-blue) !important;
+  box-shadow: 0 0 16px rgba(110, 168, 255, 0.85) !important;
+}
+.portal-app .popular-loading-spark { background: var(--aurora-blue) !important; box-shadow: 0 0 10px rgba(110,168,255,.8) !important; }
+.portal-app .popular-loading-copy strong { color: #fff !important; }
+.portal-app .popular-loading-copy span { color: var(--aurora-text-3) !important; }
+.portal-app .popular-loading-bar { background: rgba(255, 255, 255, 0.10) !important; }
+.portal-app .popular-loading-bar > i {
+  background: linear-gradient(90deg, transparent, #6EA8FF, #8B7CF6, transparent) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   18. 热门城市：金色 ✦ 与选中态 → 科技蓝
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .cities-hero .cities-eyebrow,
+.portal-app .cities-hero .cities-hero-eyebrow { color: var(--aurora-blue) !important; }
+.portal-app .cities-hero .cities-hero-copy { color: var(--aurora-text-2) !important; }
+.portal-app .cities-hero h1,
+.portal-app .cities-hero h2 { color: #fff !important; }
+/* hero 右侧的金色 ✦ 光晕 */
+.portal-app .cities-hero .city-orbit { border-color: rgba(110, 168, 255, 0.34) !important; }
+.portal-app .cities-hero .city-orbit::before,
+.portal-app .cities-hero .city-orbit::after { background: var(--aurora-blue) !important; box-shadow: 0 0 20px rgba(110,168,255,.7) !important; }
+/* 标题旁的 ✦ */
+.portal-app .cities-section-head .cities-spark,
+.portal-app .cities-head h2 + .cities-spark { color: var(--aurora-blue) !important; }
+/* 地区筛选：选中态科技蓝 */
+.portal-app .city-region-tabs button,
+.portal-app .cities-regions button,
+.portal-app .city-filter button {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: 980px !important;
+}
+.portal-app .city-region-tabs button.active,
+.portal-app .cities-regions button.active,
+.portal-app .city-filter button.active {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+/* 城市卡片：金色边 → 薄边框 */
+.portal-app .city-card {
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  background: var(--aurora-white) !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              box-shadow var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .city-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(64, 94, 155, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(40, 70, 110, 0.12) !important;
+}
+.portal-app .city-card .city-tag,
+.portal-app .city-card .city-tags span {
+  background: #EEF2F8 !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: 6px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   19. 热门城市：用真实类名清掉金色（.cities / .cities-hero / .city-*）
+   ══════════════════════════════════════════════════════════════════ */
+
+/* hero 里的金色 ✦ 小图标（无 class 的 span，用文本节点定位不到，改用继承色覆盖） */
+.portal-app .cities-hero { color: var(--aurora-text) !important; }
+.portal-app .cities-hero > span,
+.portal-app .cities-hero p > span,
+.portal-app .cities-hero div > span[aria-hidden='true'] {
+  color: var(--aurora-blue) !important;
+  text-shadow: none !important;
+}
+/* hero 大标题与副标题 */
+.portal-app .cities-hero h1,
+.portal-app .cities-hero h2 { color: #fff !important; }
+.portal-app .cities-hero p { color: var(--aurora-text-2) !important; }
+
+/* hero 右侧的星环 */
+.portal-app .cities-hero .city-orbit {
+  border-color: rgba(110, 168, 255, 0.32) !important;
+  color: var(--aurora-blue) !important;
+}
+.portal-app .cities-hero .city-orbit::before,
+.portal-app .cities-hero .city-orbit::after {
+  background: rgba(110, 168, 255, 0.52) !important;
+  box-shadow: 0 0 18px rgba(110, 168, 255, 0.6) !important;
+}
+
+/* 区块标题旁的 ✦ */
+.portal-app .city-intro { color: var(--aurora-ink) !important; }
+.portal-app .city-intro h2 { color: var(--aurora-ink) !important; }
+.portal-app .city-intro p { color: var(--aurora-ink-2) !important; }
+.portal-app .city-intro > span { color: var(--aurora-blue) !important; }
+
+/* 地区 / 城市英文码：金色 → 科技蓝 */
+.portal-app .city-region { color: var(--aurora-blue-deep) !important; }
+.portal-app .city-code {
+  color: rgba(64, 94, 155, 0.42) !important;
+  text-shadow: none !important;
+}
+
+/* 地区筛选按钮（真实容器 .city-grid 上方的按钮组） */
+.portal-app .cities button {
+  border-radius: 980px !important;
+}
+
+/* 城市卡片 */
+.portal-app .city-card {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  border-radius: var(--aurora-r-md) !important;
+  overflow: hidden !important;
+  transition: transform var(--aurora-base) var(--aurora-ease),
+              box-shadow var(--aurora-base) var(--aurora-ease),
+              border-color var(--aurora-base) var(--aurora-ease) !important;
+}
+.portal-app .city-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(64, 94, 155, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(40, 70, 110, 0.12) !important;
+}
+.portal-app .city-card .city-tags span {
+  background: #EEF2F8 !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: 6px !important;
+}
+.portal-app .city-card .city-facts dt,
+.portal-app .city-card .city-facts span { color: var(--aurora-ink-2) !important; }
+.portal-app .city-card .city-card-text h3 { color: var(--aurora-ink) !important; }
+.portal-app .city-card .city-content { color: var(--aurora-ink-2) !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   20. 热门城市修正：星环字符 + 照片上的标题配色
+   ══════════════════════════════════════════════════════════════════ */
+
+/* hero 右侧星环里的 ✧ */
+.portal-app .cities-hero .city-orbit > span {
+  color: var(--aurora-blue) !important;
+  text-shadow: 0 0 24px rgba(110, 168, 255, 0.65) !important;
+}
+.portal-app .cities-hero .city-orbit {
+  border-color: rgba(110, 168, 255, 0.28) !important;
+}
+
+/* "✦ 城市探索指南" 的 eyebrow 前缀 */
+.portal-app .cities-hero .eyebrow { color: var(--aurora-blue) !important; }
+
+/* "发现值得探索的城市" 右侧的 ✦ */
+.portal-app .city-intro > span { color: var(--aurora-blue) !important; }
+
+/* 城市卡：照片上的文字必须保持白色系（照片底色深） */
+.portal-app .city-card .city-card-text h3 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.42) !important;
+}
+.portal-app .city-card .city-card-text p {
+  color: rgba(255, 255, 255, 0.86) !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.38) !important;
+}
+.portal-app .city-card .city-card-text .city-region {
+  color: rgba(255, 255, 255, 0.78) !important;
+  letter-spacing: 0.04em !important;
+}
+/* 卡片右下角的大写城市字母 */
+.portal-app .city-card .city-code {
+  color: rgba(255, 255, 255, 0.28) !important;
+  text-shadow: none !important;
+}
+
+/* 卡片下半部分（白底）的文字保持深色 */
+.portal-app .city-card .city-content { color: var(--aurora-ink-2) !important; }
+.portal-app .city-card .city-facts p { color: var(--aurora-ink-2) !important; }
+.portal-app .city-card .city-facts strong { color: var(--aurora-ink) !important; }
+.portal-app .city-card .photo-credit { color: #9AA8BA !important; }
+.portal-app .city-card .photo-credit a { color: var(--aurora-blue-deep) !important; }
+
+/* 地区筛选按钮（.region-tabs） */
+.portal-app .cities .region-tabs button {
+  background: var(--aurora-white) !important;
+  border: 1px solid var(--aurora-haze-line) !important;
+  color: var(--aurora-ink-2) !important;
+  border-radius: 980px !important;
+}
+.portal-app .cities .region-tabs button.active {
+  background: linear-gradient(135deg, #405E9B 0%, #6EA8FF 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   21. 页面切换过渡
+   —— 路由切换时内容区淡入 + 轻微上移，避免"硬切"
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes aurora-page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.portal-app .home-main,
+.portal-app .query-main {
+  animation: aurora-page-enter 320ms var(--aurora-ease) both;
+}
+
+/* 导航滑块：滑动过渡（原本就是 transform 过渡，这里补足时长和曲线） */
+.portal-app .nav-indicator {
+  transition: transform 260ms cubic-bezier(0.22, 0.9, 0.28, 1),
+              width 260ms cubic-bezier(0.22, 0.9, 0.28, 1),
+              height 260ms cubic-bezier(0.22, 0.9, 0.28, 1) !important;
+}
+
+/* 下拉菜单出现
+   注意：.column-dropdown 靠 transform: translateX(-50%) 水平居中，
+   所以这里绝不能用 transform 做动画（会覆盖居中），改用独立的 translate 属性。 */
+@keyframes aurora-menu-enter {
+  from { opacity: 0; translate: 0 -6px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+.portal-app .column-dropdown {
+  animation: aurora-menu-enter 220ms var(--aurora-ease) both;
+}
+
+/* 账号浮层（不受 translateX 居中影响，可以正常用 transform） */
+@keyframes aurora-pop-enter {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.portal-app .account-dropdown {
+  animation: aurora-pop-enter 180ms var(--aurora-ease) both;
+  transform-origin: top right;
+}
+
+/* 按钮点击反馈 */
+.portal-app button:active:not(:disabled),
+.portal-app .account-entry a:active,
+.portal-app .hero-cta:active {
+  transform: scale(0.98);
+  transition: transform 90ms ease;
+}
+
+/* 尊重减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  .portal-app .home-main,
+  .portal-app .query-main,
+  .portal-app .column-dropdown,
+  .portal-app .account-dropdown { animation: none !important; }
+  .portal-app .nav-indicator { transition: none !important; }
+  .portal-app button:active:not(:disabled) { transform: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   22. 下拉菜单定位修正
+   原设计：left:50% + translateX(-50%)，相对 header 居中（不跟按钮走）
+   现改为：JS 计算 --menu-left，让左边缘对齐「高考专栏」按钮，并防溢出
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .column-dropdown {
+  left: var(--menu-left, 0) !important;
+  right: auto !important;
+  transform: none !important;
+  width: min(1080px, calc(100vw - 48px)) !important;
+}
+/* 覆盖掉旧的、带 translateX(-50%) 的关键帧，避免与定位冲突 */
+.portal-app .column-dropdown {
+  animation: aurora-menu-enter 220ms var(--aurora-ease) both !important;
+}
+@keyframes aurora-menu-enter {
+  from { opacity: 0; translate: 0 -8px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   23. 下拉菜单定位基准修正
+   .column-dropdown 是 absolute，原来的定位祖先是 .portal-nav（导航胶囊），
+   而 positionColumnMenu() 用 .header-inner 的坐标计算，两者差整个胶囊的偏移。
+   让 .header-inner 成为定位祖先，坐标系就一致了。
+   ══════════════════════════════════════════════════════════════════ */
+.portal-app .header-inner {
+  position: relative;
+}

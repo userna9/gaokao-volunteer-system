@@ -1,0 +1,68 @@
+/* 高考专栏：与院校库一致的星空蓝金主题。 */
+.portal-app:has(.column-theme) {
+  background: radial-gradient(ellipse at 82% 8%, #bdd5ef 0, transparent 38%), linear-gradient(155deg, #e4eef8, #f1f5fb 52%, #e6eef8);
+}
+.portal-app .column-theme { color: #173757; }
+.column-theme .portal-breadcrumb, .column-theme .portal-breadcrumb a { color: #597591; }
+.column-theme:not(.school-theme) > .query-heading {
+  position: relative; overflow: hidden; padding: 30px 34px; margin: 20px 0 22px;
+  border: 1px solid #d6b976; border-radius: 14px;
+  background: radial-gradient(circle at 85% 27%, #f8e4a6 0 1px, transparent 3px), radial-gradient(circle at 74% 64%, #d3eaff 0 1px, transparent 3px), radial-gradient(ellipse at 84% 12%, #567eaa70, transparent 40%), linear-gradient(115deg, #102440, #244a70);
+  box-shadow: 0 12px 25px #1c3d6020, inset 0 1px #ffffff24;
+}
+.column-theme:not(.school-theme) > .query-heading::after {
+  content: '✧'; position: absolute; right: 8%; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 78px; height: 78px; border: 1px solid #f0d59577;
+  border-radius: 50%; color: #f8dda0; font-size: 39px; text-shadow: 0 0 16px #f5d28399;
+}
+.column-theme:not(.school-theme) > .query-heading h1 { color: #fff7e7; font-weight: 700; }
+.column-theme:not(.school-theme) > .query-heading p { color: #c7dcf1; margin-top: 9px; }
+.column-theme .notice, .column-theme .resource-notice {
+  color: #405e7c; background: #dce9f7; border-color: #c1d4e7; border-left-color: #c2a15b;
+}
+.portal-app .column-theme .data-filters,
+.portal-app .column-theme .resource-filter,
+.portal-app .column-theme .plan-form {
+  background: linear-gradient(135deg, #f2f7fc, #e6f0fa); border: 1px solid #c8d9eb;
+  box-shadow: 0 8px 22px #294b6e10;
+}
+.portal-app .column-theme :is(.data-filters, .resource-filter) label { color: #466482; }
+.portal-app .column-theme :is(.data-filters, .resource-filter, .plan-form) :is(input:not([type=checkbox]), select) {
+  background: #f9fcff; border-color: #bdcfe1; color: #203c5a;
+}
+.portal-app .column-theme :is(.data-filters .primary, .resource-primary, .plan-submit button) {
+  background: #204d7a; border-color: #204d7a; color: #fff;
+}
+.portal-app .column-theme :is(.data-filters .primary, .resource-primary, .plan-submit button):hover:not(:disabled) { background: #173b64; }
+.column-theme :is(.data-table-wrap, .resource-table-wrap) { background: #f1f7fd; border-color: #c8d9eb; }
+.column-theme :is(.data-table, .resource-table-wrap table) th { background: #d5e6f5; color: #254d72; border-color: #c7dbea; }
+.column-theme :is(.data-table, .resource-table-wrap table) td { border-color: #dbe7f1; color: #263f59; }
+.column-theme .data-table tbody tr:nth-child(even), .column-theme .resource-table-wrap tbody tr:nth-child(even) { background: #e6f0f9; }
+.column-theme .data-table tbody tr:hover, .column-theme .resource-table-wrap tbody tr:hover { background: #daeaf7; }
+.column-theme .data-table .unknown-value { color: #687e94; }
+.column-theme :is(.result-caption, .resource-table-caption) { color: #214568; }
+.column-theme .data-tabs { border-color: #bdcfe1; }
+.column-theme .data-tabs button { color: #526d86; }
+.column-theme .data-tabs button.active { color: #1d4b76; border-color: #bb9854; }
+.column-theme .pagination .ghost { background: #edf5fc; color: #315a7f; border-color: #bad0e3; }
+.portal-app .column-theme :is(.resource-intro, .plan-intro) { background: linear-gradient(115deg, #e2effa, #d2e5f5); border-color: #c0d6e9; }
+.portal-app .column-theme :is(.resource-intro h2, .plan-intro h2) { color: #173b60; }
+.portal-app .column-theme :is(.resource-count strong, .plan-scope strong, .resource-kicker) { color: #315f8a !important; }
+.column-theme .resource-tabs { border-color: #bdcfe1; }
+.column-theme .resource-tabs button.active { color: #1d4b76; border-color: #bb9854; }
+.portal-app .column-theme :is(.resource-results, .plan-basis, .plan-method, .rank-chart-card) {
+  background: #f1f7fd; border-color: #c8d9eb; box-shadow: 0 7px 20px #1e456710;
+}
+.column-theme .resource-row { border-color: #d8e5f1; }
+.column-theme .resource-file-icon:not(.csv) { background: #d9e9f8; color: #285881; }
+.column-theme .resource-file-icon.csv { background: #e3f2ea; }
+.column-theme .plan-tag { color: #765820; background: #f2e4c2; }
+.column-theme .plan-subjects button { background: #f7fbff; border-color: #bdcfe1; }
+.column-theme .plan-subjects button.selected { background: #d6e9fa; border-color: #477ba7; color: #173f6b; }
+/* 冲稳保仍各自保留红、蓝、绿，以便辨别风险分档。 */
+.column-theme .plan-school { background: #f8fbff; }
+.column-theme :is(a, button, input, select, summary):focus-visible { outline: 3px solid #c49a47; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .column-theme:not(.school-theme) > .query-heading { padding: 24px 22px; }
+  .column-theme:not(.school-theme) > .query-heading::after { width: 55px; height: 55px; right: 7%; font-size: 29px; }
+}

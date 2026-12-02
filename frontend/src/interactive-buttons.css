@@ -1,0 +1,150 @@
+/* Motion is assigned to actions by purpose. Menus, icon controls and switches
+   use their component styles. */
+.portal-app :is(.button-sweep, .button-ai) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.portal-app .button-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(108deg, transparent 25%, #d6e8ff38 44%, #fff7 50%, #d6e8ff38 56%, transparent 74%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.portal-app .button-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.portal-app .button-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  line-height: 1;
+  transition: translate 180ms ease-out, background-color 180ms ease-out;
+}
+.portal-app .button-arrow:not(:disabled):focus-visible .button-glyph {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.portal-app .workspace-open.button-arrow .button-glyph { /* The workspace link starts with a round icon. */
+  border-radius: 50%;
+}
+
+.portal-app :is(.button-press, .auth-submit-btn, .account-panels .ds-btn-primary[type='submit']) {
+  --press-shadow: color-mix(in srgb, var(--rw-accent, var(--ds-brand)) 28%, transparent);
+  transition: translate 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.portal-app :is(.button-press, .auth-submit-btn, .account-panels .ds-btn-primary[type='submit']):not(:disabled, [aria-disabled='true']):focus-visible {
+  box-shadow: 0 4px 0 var(--press-shadow);
+}
+.portal-app .inner-hero-search .button-press { background-color: #215fae; }
+.portal-app .inner-hero-search .button-press:hover { background-color: #194c93; }
+
+.portal-app .button-underline-group button,
+.research-shell .period-segments button { position: relative; }
+
+.portal-app .button-underline-group button::after,
+.research-shell .period-segments button::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .65;
+  transform: scaleX(0);
+  transition: transform 180ms ease-out;
+  pointer-events: none;
+}
+.portal-app .button-underline-group button[aria-pressed='true']::after,
+.portal-app .button-underline-group button:focus-visible::after,
+.research-shell .period-segments button.active::after,
+.research-shell .period-segments button:focus-visible::after,
+.research-shell :is(.library-view-switch, .chart-options) button:focus-visible::after,
+.research-shell :is(.action-preview, .action-quiet):focus-visible .action-label::after {
+  transform: scaleX(1);
+}
+
+.portal-app .button-ai::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #174db2 8%, #4b43c4 90%);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 230ms cubic-bezier(.22,.8,.32,1);
+  pointer-events: none;
+}
+.portal-app .button-ai-icon {
+  display: inline-block;
+  transition: translate 190ms cubic-bezier(.22,.8,.32,1);
+}
+.portal-app .button-ai:not(:disabled):focus-visible::before { transform: scaleY(1); }
+
+@media (hover: hover) {
+  .portal-app .button-arrow:not(:disabled):hover .button-glyph {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+  .portal-app :is(.button-press, .auth-submit-btn, .account-panels .ds-btn-primary[type='submit']):not(:disabled, [aria-disabled='true']):hover {
+    box-shadow: 0 4px 0 var(--press-shadow);
+  }
+  .portal-app .button-underline-group button:not(:disabled):hover::after,
+  .research-shell :is(.period-segments, .library-view-switch, .chart-options) button:not(:disabled):hover::after {
+    transform: scaleX(1);
+  }
+  .portal-app .button-ai:not(:disabled):hover::before { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-app .button-sweep:not(:disabled):focus-visible::after {
+    animation: button-sweep 430ms ease-out both;
+  }
+  .portal-app .button-arrow:not(:disabled):focus-visible .button-glyph { translate: 2px -2px; }
+  .portal-app .button-ai:not(:disabled):focus-visible .button-ai-icon { translate: 0 -3px; }
+
+  @media (hover: hover) {
+    .portal-app .button-sweep:not(:disabled):hover::after { animation: button-sweep 430ms ease-out both; }
+    .portal-app .button-arrow:not(:disabled):hover .button-glyph { translate: 2px -2px; }
+    .portal-app :is(.button-press, .auth-submit-btn, .account-panels .ds-btn-primary[type='submit']):not(:disabled, [aria-disabled='true']):hover {
+      translate: 0 -2px;
+    }
+    .portal-app .button-ai:not(:disabled):hover .button-ai-icon { translate: 0 -3px; }
+  }
+
+  .portal-app :is(.button-press, .auth-submit-btn, .account-panels .ds-btn-primary[type='submit']):not(:disabled, [aria-disabled='true']):active {
+    translate: 0 1px;
+    box-shadow: 0 0 0 transparent;
+  }
+  .portal-app .button-ai:not(:disabled):active { translate: 0 1px; }
+}
+
+@keyframes button-sweep {
+  0% { transform: translateX(-105%); opacity: 0; }
+  20%, 76% { opacity: 1; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+
+@media (pointer: coarse) {
+  .portal-app :is(.button-arrow, .button-press, .button-ai) { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-app .button-ai::before { transition: none; }
+  .portal-app :is(.button-glyph, .button-ai-icon) { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .portal-app .button-sweep::after,
+  .portal-app .button-ai::before { display: none; }
+}

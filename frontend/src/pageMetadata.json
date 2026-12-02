@@ -1,0 +1,142 @@
+{
+  "home": {
+    "label": "海峡志愿",
+    "headline": "看见更远的未来",
+    "description": "全国院校与专业信息、历年专业录取、一分一段和高考资料。冲稳保历史参考目前支持湖南、广东、江苏。",
+    "detail": "院校和录取覆盖范围随数据库收录更新，可按地区、年份和科类查询。",
+    "index": true
+  },
+  "schools": {
+    "label": "院校库",
+    "headline": "探索理想大学",
+    "description": "按地区、办学层次和院校类型搜索大学，查看院校详情、官网、院系设置及历年录取入口。",
+    "detail": "首页的院校覆盖统计取自录取数据，含多种办学层次。院校库可按本科、专科等条件筛选，筛选结果随条件变化。",
+    "index": true
+  },
+  "specials": {
+    "label": "专业库",
+    "headline": "专业目录与方向检索",
+    "description": "按专业名称、关键词或院校查找开设专业，查看学制、所属类别及相关录取记录。",
+    "detail": "同一个专业可由多所院校开设。列表展示开设专业记录。",
+    "index": true
+  },
+  "popular-majors": {
+    "label": "热门专业",
+    "headline": "热门专业与学科方向",
+    "description": "了解常见热门专业的学科归属和学习方向，进入专业库查询开设院校。",
+    "detail": "专业关注度用于浏览参考，课程和培养方向以学校公布内容为准。",
+    "index": true
+  },
+  "popular-cities": {
+    "label": "热门城市",
+    "headline": "去一座城，开启大学四年",
+    "description": "按地区了解代表性求学城市、当地院校和产业环境。",
+    "detail": "从城市进入院校库可查看当地的办学院校及公开校方资料。",
+    "index": true
+  },
+  "university-rankings": {
+    "label": "院校排名",
+    "headline": "院校排名与榜单",
+    "description": "浏览来源明确的大学排名，按地区与院校查找。",
+    "detail": "不同榜单使用各自的年份和评价指标，请结合学校学科与专业情况判断。",
+    "index": true
+  },
+  "admissions": {
+    "label": "历年录取",
+    "headline": "历年专业录取查询",
+    "description": "按生源省份、年份、院校和专业查找最低分及最低位次，查看原始专业录取记录。",
+    "detail": "录取记录保留来源中的科类、批次和选科信息。填报时请核对当年的招生计划。",
+    "index": true
+  },
+  "score-rank": {
+    "label": "一分一段",
+    "headline": "高考一分一段与位次",
+    "description": "按省份、考试年份和科类查看分数档、本档人数与累计位次。",
+    "detail": "同分人数较多时可对照位次区间。最高分档可能采用合并口径。",
+    "index": true
+  },
+  "groups": {
+    "label": "专业组与选科",
+    "headline": "专业组与选科查询",
+    "description": "查询已收录省份、年份和院校专业组的历史投档记录及选科要求。",
+    "detail": "同一院校的不同专业组要求可能不同。报考资格以当年考试院和院校公告为准。",
+    "index": true
+  },
+  "plan": {
+    "label": "冲稳保历史参考",
+    "headline": "冲稳保历史位次参考",
+    "description": "湖南、广东、江苏普通本科试点。以历史投档位次差为依据提供冲、稳、保梯度参考。",
+    "detail": "当年招生计划和考生填报情况会改变录取结果。历史梯度不提供录取概率。",
+    "index": true
+  },
+  "dictionary": {
+    "label": "数据字典",
+    "headline": "标准编码与数据字典",
+    "description": "查询招生资料中的省份、科类、批次代码，查阅对应的名称及使用说明。",
+    "detail": "字典用于理解原始记录。同一个编码的含义可能受年份、批次和来源影响。",
+    "index": true
+  },
+  "library": {
+    "label": "高考资料库",
+    "headline": "高考资料库与原始档案",
+    "description": "按省份、年份与资料类型浏览公开的投档表、分数线和一分一段表。",
+    "detail": "可打开资料来源或下载本站收录的档案。填报前应对照考试院现行公告。",
+    "index": true
+  },
+  "mentor": {
+    "label": "一对一志愿咨询",
+    "headline": "一对一志愿咨询",
+    "description": "了解志愿咨询中的成绩位次定位、专业方向比较和招生章程复核。",
+    "detail": "志愿决策应结合考生兴趣、学科条件、招生计划及家庭实际情况。",
+    "index": true
+  },
+  "ai": {
+    "label": "AI 志愿规划",
+    "headline": "AI 志愿规划",
+    "description": "借助站内院校、专业、录取记录和公开资料梳理报考问题，查看查询依据。",
+    "detail": "登录后可使用对话和历史记录。最终报考信息请以考试院和高校原文为准。",
+    "index": true
+  },
+  "about": {
+    "label": "站点说明",
+    "headline": "关于海峡志愿",
+    "description": "了解海峡志愿的数据来源、覆盖范围和志愿工具的使用口径。",
+    "detail": "院校资料来自公开的学校官网及招生网。原始录取和位次数据的来源、年份和统计口径在相应工具内说明。",
+    "index": true
+  },
+  "school-detail": {
+    "label": "院校详情",
+    "headline": "院校详情",
+    "description": "查看已收录院校的官网、招生网和院系设置。",
+    "detail": "院校资料以各校实际公开内容为准。",
+    "index": false
+  },
+  "school-admin": {
+    "label": "院校资料维护",
+    "headline": "院校资料维护",
+    "description": "管理员的院校资料维护入口。",
+    "detail": "",
+    "index": false
+  },
+  "login": {
+    "label": "登录",
+    "headline": "登录海峡志愿",
+    "description": "登录查看个人账户和志愿规划记录。",
+    "detail": "",
+    "index": false
+  },
+  "register": {
+    "label": "注册",
+    "headline": "创建账号",
+    "description": "创建海峡志愿账号。",
+    "detail": "",
+    "index": false
+  },
+  "account": {
+    "label": "个人账户",
+    "headline": "个人账户",
+    "description": "账户信息与安全设置。",
+    "detail": "",
+    "index": false
+  }
+}

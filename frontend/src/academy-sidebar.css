@@ -1,0 +1,91 @@
+/* 首页星轨书院侧栏：仅作用于主页分类导航。 */
+.portal-app .home-categories {
+  display:flex; flex-direction:column; box-sizing:border-box; min-height:0; overflow:hidden; padding:14px 10px 10px;
+  color:#edf3ff; background:radial-gradient(ellipse at 50% 0%,#365b8e,#152c4e 58%,#101e36);
+  border:1px solid #c5ac79; border-right:0; border-radius:12px 0 0 3px;
+  box-shadow:inset 0 0 0 4px #101d30,inset 0 0 0 5px #c5ac7955;
+}
+.portal-app .academy-side-head { display:flex; align-items:center; gap:11px; flex:none; padding:4px 8px 4px; }
+.portal-app .academy-side-head > div { display:grid; gap:3px; min-width:0; }
+.portal-app .academy-side-head h2 { margin:0; color:#fff0cf; font-family:'Noto Serif SC','Songti SC','SimSun',serif; font-size:14px; font-weight:700; letter-spacing:.05em; white-space:nowrap; }
+.portal-app .academy-side-head small { color:#becde4; font-size:10px; white-space:nowrap; }
+.portal-app .academy-side-emblem { display:grid; place-items:center; flex:none; width:31px; height:31px; color:#f5dfab; border:1px solid #dac58e; transform:rotate(45deg); }
+.portal-app .academy-side-spark { margin-left:auto; color:#dfca95; font-size:13px; }
+.portal-app .academy-side-divider { display:flex; flex:none; align-items:center; gap:5px; margin:5px 7px 5px; color:#dfc88e; font-size:9px; }
+.portal-app .academy-side-divider::before,.portal-app .academy-side-divider::after { content:''; height:1px; flex:1; background:#d5bc8166; }
+.portal-app .academy-side-links { display:grid; grid-template-rows:repeat(8,minmax(0,1fr)); flex:1; min-height:0; }
+.portal-app .academy-side-links a { display:flex; align-items:center; justify-content:flex-start; gap:10px; min-height:0; padding:0 10px; border:1px solid transparent; border-radius:5px 2px 5px 2px; color:#dbe7f8; text-decoration:none; font-size:13px; transition:background .2s,border-color .2s,color .2s; }
+.portal-app .academy-side-links a:hover,.portal-app .academy-side-links a:focus-visible { color:#fff0c9; background:linear-gradient(90deg,#718fc451,#a4c0ed13); border-color:#ddc48775; box-shadow:inset 3px 0 #edcf8c; }
+.portal-app .academy-side-links a:focus-visible { outline:2px solid #ffe2a1; outline-offset:-3px; }
+.portal-app .academy-side-symbol { color:#d9c08a; font-size:14px; width:15px; text-align:center; flex:none; }
+.portal-app .academy-side-links svg { margin-left:auto; width:15px; height:15px; flex:none; fill:none; stroke:#b8d0ed; stroke-width:1.6; }
+.portal-app .academy-side-footer { display:flex; align-items:center; gap:7px; flex:none; margin:5px 9px 0; color:#dec58c; font-size:9px; }
+.portal-app .academy-side-footer span { flex:1; height:1px; background:#d3bd7a55; }
+@media(max-width:1150px) and (min-width:851px) { .portal-app .home-categories { padding:10px 8px 8px; }.portal-app .academy-side-head { gap:8px; }.portal-app .academy-side-links a { padding:0 8px; font-size:12px; }.portal-app .academy-side-divider { margin-block:4px; } }
+@media(max-width:850px) { .portal-app .home-categories { display:none; } }
+@media(prefers-reduced-motion:reduce) { .portal-app .academy-side-links a { transition:none; } }
+
+/* 海报的细金边和星光与星轨书院侧栏呼应，不遮挡轮播控件。 */
+.portal-app .home-feature .hero-carousel::after {
+  content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  border:1px solid #d5bf8d9c;
+  box-shadow:inset 0 0 0 4px #e9f1fa35,inset 0 0 0 5px #f9e5b663;
+  background:
+    linear-gradient(#f2dcabbd,#f2dcabbd) 12px 12px / 42px 1px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) 12px 12px / 1px 30px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) calc(100% - 12px) 12px / 42px 1px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) calc(100% - 12px) 12px / 1px 30px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) 12px calc(100% - 12px) / 42px 1px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) 12px calc(100% - 12px) / 1px 30px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) calc(100% - 12px) calc(100% - 12px) / 42px 1px no-repeat,
+    linear-gradient(#f2dcabbd,#f2dcabbd) calc(100% - 12px) calc(100% - 12px) / 1px 30px no-repeat;
+}
+.portal-app .home-feature .hero-carousel::before {
+  content:'✦'; position:absolute; top:12px; right:54px; z-index:3; pointer-events:none;
+  color:#fff0c7; font-size:14px; line-height:1; text-shadow:0 0 8px #d4b46f, -16px 9px 0 #f8e9c69c;
+}
+@media(max-width:560px) {
+  .portal-app .home-feature .hero-carousel::after { box-shadow:inset 0 0 0 3px #e9f1fa35,inset 0 0 0 4px #f9e5b663; }
+  .portal-app .home-feature .hero-carousel::before { top:10px; right:48px; font-size:12px; }
+}
+
+/* 轮播与星轨书院使用同一深蓝色系。 */
+.portal-app .home-feature .hero-poster::after {
+  background:linear-gradient(90deg,rgba(15,35,64,.96) 0%,rgba(23,49,82,.88) 29%,rgba(27,55,88,.57) 55%,rgba(31,58,89,.2) 100%);
+}
+.portal-app .home-feature .hero-poster,
+.portal-app .home-feature .hero-poster h1 { color:#fff4d9; text-shadow:0 2px 14px #08172e99; }
+.portal-app .home-feature .hero-poster .hero-label { color:#f1d8a4; }
+.portal-app .home-feature .hero-poster .hero-description { color:#e4efff; }
+.portal-app .home-feature .hero-poster .hero-cta { color:#172940; background:linear-gradient(110deg,#c7aa70,#f0d9a3); border:1px solid #efd9a6; }
+.portal-app .home-feature .hero-poster:hover .hero-cta { background:linear-gradient(110deg,#e1c58b,#ffeac0); }
+.portal-app .home-feature .carousel-arrow { color:#eef5ff; text-shadow:0 2px 8px #0b1b30; }
+.portal-app .home-feature .carousel-arrow:hover { background:#122b4b99; }
+@media(max-width:560px) {
+  .portal-app .home-feature .hero-poster::after { background:linear-gradient(90deg,rgba(15,35,64,.96),rgba(23,49,82,.82) 43%,rgba(31,58,89,.28)); }
+}
+
+/* 侧栏与海报共用明亮的鎏金边饰。 */
+.portal-app .home-categories {
+  border-color:#f3c85d;
+  box-shadow:inset 0 0 0 4px #101d30,inset 0 0 0 5px #f7d482ab,0 0 12px #dcae4e30;
+}
+.portal-app .academy-side-emblem { color:#fff0ba; border-color:#ffe29a; box-shadow:0 0 8px #e7bd5c80,inset 0 0 6px #e7bd5c44; text-shadow:0 0 8px #ffe08d; }
+.portal-app .academy-side-divider,.portal-app .academy-side-footer,.portal-app .academy-side-spark,.portal-app .academy-side-symbol { color:#f7d578; text-shadow:0 0 8px #edbf5a77; }
+.portal-app .academy-side-divider::before,.portal-app .academy-side-divider::after,.portal-app .academy-side-footer span { background:linear-gradient(90deg,#a9792b,#ffe19a,#a9792b); box-shadow:0 0 5px #e7b94488; }
+.portal-app .academy-side-links a:hover,.portal-app .academy-side-links a:focus-visible { border-color:#f7d57ba8; box-shadow:inset 3px 0 #ffe294,0 0 9px #e6b65533; }
+.portal-app .home-feature .hero-carousel::after {
+  border-color:#f6d37d;
+  box-shadow:inset 0 0 0 4px #0c203c66,inset 0 0 0 5px #ffdf8ba8,0 0 10px #e9b84a38;
+  background:
+    linear-gradient(90deg,#fff1c2,#d4a142) 12px 12px / 42px 2px no-repeat,
+    linear-gradient(#fff1c2,#d4a142) 12px 12px / 2px 30px no-repeat,
+    linear-gradient(90deg,#d4a142,#fff1c2) calc(100% - 12px) 12px / 42px 2px no-repeat,
+    linear-gradient(#fff1c2,#d4a142) calc(100% - 12px) 12px / 2px 30px no-repeat,
+    linear-gradient(90deg,#fff1c2,#d4a142) 12px calc(100% - 12px) / 42px 2px no-repeat,
+    linear-gradient(#d4a142,#fff1c2) 12px calc(100% - 12px) / 2px 30px no-repeat,
+    linear-gradient(90deg,#d4a142,#fff1c2) calc(100% - 12px) calc(100% - 12px) / 42px 2px no-repeat,
+    linear-gradient(#d4a142,#fff1c2) calc(100% - 12px) calc(100% - 12px) / 2px 30px no-repeat;
+}
+.portal-app .home-feature .hero-carousel::before { color:#fff3c4; text-shadow:0 0 7px #ffcf68,0 0 16px #f8b83c,-16px 9px 0 #ffe5a9; }
+@media(max-width:560px) { .portal-app .home-feature .hero-carousel::after { box-shadow:inset 0 0 0 3px #0c203c66,inset 0 0 0 4px #ffdf8ba8; } }

@@ -1,0 +1,75 @@
+/* Keep the compact account form above the styles loaded with AuthView. */
+.portal-app[data-view] .auth-stage { min-height: calc(100vh - 160px); padding: 32px 0 80px; align-items: flex-start; background: radial-gradient(ellipse at 50% 14%, #e6f0fa 0%, transparent 50%), #f4f7fa; }
+.portal-app[data-view] .auth-stage > .portal-width { width: min(100% - 40px, 1120px); }
+.portal-app[data-view] .auth-crumbs { margin-bottom: 28px; }
+.portal-app[data-view] .auth-split-card { display: block; width: min(100%, 480px); min-height: 0; margin: 28px auto 0; overflow: hidden; border: 1px solid #e0e8f0; border-radius: 26px; background: #fff; box-shadow: 0 18px 60px rgba(30, 57, 86, .09), 0 2px 8px rgba(30, 57, 86, .04); }
+.portal-app[data-view] .auth-visual { display: none; }
+.portal-app[data-view] .auth-form-pane { display: block; padding: 38px 40px 34px; background: transparent; }
+.portal-app[data-view] .auth-form-inner { max-width: none; gap: 22px; }
+.portal-app[data-view] .auth-form-inner::before { content: ''; width: 43px; height: 43px; display: block; border-radius: 13px; background: #edf5ff url('/images/brand/haixia-strait-mark.svg') center / 38px 38px no-repeat; box-shadow: 0 3px 10px rgba(38, 104, 217, .12); }
+.portal-app[data-view] .auth-mode-switch { order: 1; padding: 4px; border-radius: 999px; background: #edf2f6; }
+.portal-app[data-view] .auth-mode-switch button { min-height: 38px; border-radius: 999px; }
+.portal-app[data-view] .form-heading { order: 0; }
+.portal-app[data-view] .form-heading h2 { font-size: 25px; letter-spacing: -.025em; }
+.portal-app[data-view] .form-heading p { margin-top: 8px; color: #74859a; line-height: 1.7; }
+.portal-app[data-view] .minimal-auth-form, .portal-app[data-view] .auth-notice-box, .portal-app[data-view] .auth-switch-footer { order: 2; }
+.portal-app[data-view] .minimal-auth-form { gap: 18px; }
+.portal-app[data-view] .minimal-auth-form .ds-input { min-height: 49px; border: 1px solid #dce5ed; border-radius: 14px; background: #f8fafc; }
+.portal-app[data-view] .minimal-auth-form .ds-input:focus { border-color: #739de3; outline: 3px solid rgba(84, 142, 231, .16); outline-offset: 1px; }
+.portal-app[data-view] .pwd-toggle-btn { border-radius: 10px; }
+.portal-app[data-view] .auth-submit-btn { min-height: 49px; border-radius: 999px; box-shadow: none; }
+.portal-app[data-view] .auth-switch-footer { padding-top: 2px; }
+.portal-app .account-entry { gap: 8px; }
+.portal-app .account-entry > span { display: none; }
+.portal-app .account-entry a, .portal-app .account-trigger { transition: background-color .2s, box-shadow .2s, transform .2s; }
+.portal-app .account-entry a:hover, .portal-app .account-trigger:hover { transform: translateY(-1px); text-decoration: none; }
+.portal-app .account-dropdown { top: calc(100% - 2px); padding: 8px; border-radius: 18px; overflow: hidden; }
+.portal-app .account-preview { padding: 13px 12px 16px; }
+.portal-app .account-dropdown > a, .portal-app .account-logout { border-radius: 10px; padding: 12px; }
+.portal-app .account-logout { margin-top: 4px; }
+html[data-user-theme='dark'] .portal-app .auth-stage { background: radial-gradient(ellipse at 50% 12%, #1b3049 0%, transparent 50%), #0e1927; }
+html[data-user-theme='dark'] .portal-app .auth-split-card { border-color: #344a61 !important; box-shadow: 0 18px 60px rgba(0,0,0,.25); }
+html[data-user-theme='dark'] .portal-app .auth-form-inner::before { background-color: #203851; }
+html[data-user-theme='dark'] .portal-app .auth-mode-switch { background: #0f1b2a; }
+html[data-user-theme='dark'] .portal-app .form-heading p,
+html[data-user-theme='dark'] .portal-app .auth-switch-footer,
+html[data-user-theme='dark'] .portal-app .field-hint { color: #aebfd1 !important; }
+html[data-user-theme='dark'] .portal-app .minimal-auth-form .ds-input { background: #101d2c !important; border-color: #3b5067 !important; color: #edf4fc !important; }
+html[data-user-theme='dark'] .portal-app .auth-submit-btn { background: #3474e7 !important; border-color: #3474e7 !important; color: #fff !important; }
+html[data-user-theme='dark'] .portal-app .pwd-toggle-btn { background: #263b51; color: #e3edf9; }
+@media (max-width: 600px) {
+  .portal-app[data-view] .auth-stage { min-height: calc(100vh - 120px); padding: 22px 0 48px; }
+  .portal-app[data-view] .auth-stage > .portal-width { width: calc(100% - 32px); }
+  .portal-app[data-view] .auth-crumbs { margin-bottom: 16px; }
+  .portal-app[data-view] .auth-split-card { margin-top: 12px; border-radius: 22px; }
+  .portal-app[data-view] .auth-form-pane { padding: 28px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .portal-app .account-entry a, .portal-app .account-trigger { transition: none; } .portal-app .account-entry a:hover, .portal-app .account-trigger:hover { transform: none; } }
+
+/* Blue smoke and frosted glass for both account forms. */
+.portal-app .auth-smoke-stage { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #243d76, #091223 72%) !important; }
+.portal-app .auth-smoke-stage .auth-smoke { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.portal-app .auth-smoke-stage > .portal-width { position: relative; }
+.portal-app .auth-smoke-stage .auth-crumbs,
+.portal-app .auth-smoke-stage .auth-crumbs a { color: #d2e3ff; }
+.portal-app .auth-smoke-stage .auth-split-card { width: min(100%, 430px); margin-top: 16px; border: 1px solid rgba(211, 226, 255, .26) !important; border-radius: 24px; background: rgba(16, 28, 57, .48) !important; box-shadow: 0 25px 80px rgba(1, 7, 24, .38), inset 0 1px rgba(255,255,255,.12) !important; backdrop-filter: blur(20px) saturate(135%); -webkit-backdrop-filter: blur(20px) saturate(135%); }
+.portal-app .auth-smoke-stage .auth-form-pane { background: transparent !important; }
+.portal-app .auth-smoke-stage .auth-form-inner::before { margin: 0 auto; background-color: rgba(235,245,255,.15); }
+.portal-app .auth-smoke-stage .form-heading { text-align: center; }
+.portal-app .auth-smoke-stage .form-heading h2 { color: #fff !important; }
+.portal-app .auth-smoke-stage .form-heading p { color: #d0dcf1 !important; }
+.portal-app .auth-smoke-stage .auth-mode-switch { background: rgba(5, 14, 34, .36) !important; border-color: rgba(228, 237, 255, .16); }
+.portal-app .auth-smoke-stage .auth-mode-switch button { color: #d1def1 !important; }
+.portal-app .auth-smoke-stage .auth-mode-switch button.active { background: rgba(240, 247, 255, .2) !important; color: #fff !important; box-shadow: none; }
+.portal-app .auth-smoke-stage .minimal-auth-form .ds-field-label { color: #ecf3ff !important; }
+.portal-app .auth-smoke-stage .minimal-auth-form .field-hint,
+.portal-app .auth-smoke-stage .minimal-auth-form .optional-tag { color: #c5d3eb !important; }
+.portal-app .auth-smoke-stage .minimal-auth-form .ds-input { color: #fff !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(224, 236, 255, .48) !important; border-radius: 0; padding-left: 0; }
+.portal-app .auth-smoke-stage .minimal-auth-form .ds-input::placeholder { color: #c5d3eb !important; }
+.portal-app .auth-smoke-stage .minimal-auth-form .ds-input:focus { border-bottom-color: #87b7ff !important; outline: 2px solid rgba(131, 181, 255, .6); outline-offset: 3px; }
+.portal-app .auth-smoke-stage .pwd-toggle-btn { color: #e6f0ff !important; background: rgba(255,255,255,.12) !important; }
+.portal-app .auth-smoke-stage .auth-submit-btn { border-radius: 12px; background: #3975e5 !important; color: #fff !important; border-color: #3975e5 !important; }
+.portal-app .auth-smoke-stage .auth-switch-footer { color: #d0dcf1 !important; }
+.portal-app .auth-smoke-stage .auth-switch-footer a { color: #abd0ff !important; }
+html[data-user-theme='dark'] .portal-app .auth-smoke-stage .auth-split-card { background: rgba(16, 28, 57, .48) !important; }
+@media (max-width: 600px) { .portal-app .auth-smoke-stage .auth-split-card { margin-top: 8px; } }

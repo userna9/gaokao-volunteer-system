@@ -1,0 +1,377 @@
+/* 星空学院导航：Apple Liquid Glass 风格下拉面板。
+
+   Liquid Glass 与普通毛玻璃的区别（也是这版的重点）：
+   1. 边缘透镜 —— 面板四周向内收的高光，像真实玻璃的折射边
+   2. 镜面高光 —— 顶部 1px 强反射 + 对角高光带，模拟光源方向
+   3. 超大圆角 —— 28px，苹果的视觉签名
+   4. 高透明 + 重模糊 —— 中心敢透，边缘敢亮（局部渐变控制，不是整块均匀白）
+   5. 多层阴影 —— 近处暗影 + 远处柔影 + 冷色光晕，做出「漂浮」感
+   6. 内容层推到玻璃之上，文字始终清晰
+
+   兼容：不支持 backdrop-filter 时降级为不透明浅玻璃。 */
+
+/* ── 修复：悬停断裂 ──────────────────────────────────────────
+   clear-blue.css 把 .column-menu 设成 align-self:center，高度只有
+   按钮的 38px，而 header 高 110px，下拉面板定位在 header 底部，
+   两者之间留了 35px 空洞，鼠标穿过会触发 mouseleave。
+   这里让菜单撑满 header，并把触发按钮的 ::after 桥接加高兜底。 */
+.portal-app .portal-nav .column-menu {
+  align-self: stretch;
+}
+.portal-app .column-trigger[aria-expanded='true']::after {
+  height: 64px;
+  pointer-events: auto;
+}
+/* 菜单展开时，触发按钮同步进入「激活」态，与面板形成呼应 */
+.portal-app .column-trigger[aria-expanded='true'] {
+  color: #fff3d4;
+  text-shadow: 0 0 14px rgba(255, 224, 160, 0.42);
+}
+.portal-app .column-trigger[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+  transition: transform .24s cubic-bezier(.22,.9,.28,1);
+}
+
+/* ============ Liquid Glass 主体 ============ */
+.portal-app .column-dropdown {
+  position: absolute;
+  width: min(1080px, calc(100vw - 64px));
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px;
+
+  /* 苹果的大圆角（只做下缘，上缘连着导航） */
+  border-radius: 0 0 28px 28px;
+
+  /* 玻璃本体：中心几乎透明，越靠近边缘越亮 —— 这是透镜的关键
+     用径向渐变做「中心透、边缘亮」，而不是整块均匀的白 */
+  background:
+    /* 左上暖色光晕（长波折射偏暖） */
+    radial-gradient(ellipse 58% 46% at 6% -6%,
+      rgba(255, 216, 168, 0.16) 0%,
+      rgba(255, 216, 168, 0) 68%),
+    /* 右下冷色光晕（短波折射偏冷）—— 两者合起来就是玻璃边缘的色散 */
+    radial-gradient(ellipse 62% 50% at 94% 106%,
+      rgba(150, 198, 255, 0.20) 0%,
+      rgba(150, 198, 255, 0) 70%),
+    /* 中心到边缘的透镜渐变 */
+    radial-gradient(ellipse 126% 96% at 50% 44%,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.10) 58%,
+      rgba(255, 255, 255, 0.14) 82%,
+      rgba(255, 255, 255, 0.22) 100%),
+    /* 极淡的冷色偏移，模拟玻璃对不同波长折射不同 */
+    linear-gradient(155deg,
+      rgba(226, 240, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 46%,
+      rgba(208, 228, 250, 0.12) 100%);
+
+  /* Liquid Glass 核心：比普通毛玻璃更重的模糊 + 更高饱和 + 轻提亮 */
+  backdrop-filter: blur(52px) saturate(205%) brightness(1.04) contrast(1.06);
+  -webkit-backdrop-filter: blur(52px) saturate(205%) brightness(1.04) contrast(1.06);
+
+  /* 方向性边框：光源在左上，故左上亮、右下暗 */
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.78);
+  border-left-color: rgba(255, 255, 255, 0.52);
+
+  /* 镜面高光 + 玻璃厚度 + 漂浮阴影 + 冷色光晕 */
+  box-shadow:
+    /* 顶部镜面反射 —— 最强的一笔 */
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    /* 左右内边缘反光（左强右弱） */
+    inset 1px 0 0 rgba(255, 255, 255, 0.44),
+    inset -1px 0 0 rgba(255, 255, 255, 0.16),
+    /* 底部弱反射 */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    /* 内部柔光，制造玻璃厚度 */
+    inset 0 0 76px rgba(255, 255, 255, 0.07),
+    /* 贴地近影 */
+    0 3px 10px rgba(12, 30, 56, 0.10),
+    /* 远处柔影 */
+    0 30px 76px rgba(12, 30, 56, 0.22),
+    /* 冷色光晕：从背景拾取的淡蓝，模拟色散 */
+    0 0 52px rgba(130, 180, 250, 0.10),
+    /* 外圈 1px 硬高光环：玻璃边缘的折射亮边 */
+    0 0 0 0.5px rgba(255, 255, 255, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+
+  isolation: isolate;
+}
+
+/* ---- 边缘透镜：四周向内收的高光，Liquid Glass 最标志性的一层 ---- */
+.portal-app .column-dropdown::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 142% 112% at 50% 50%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.08) 74%,
+      rgba(255, 255, 255, 0.22) 92%,
+      rgba(255, 255, 255, 0.40) 100%);
+  mix-blend-mode: screen;
+}
+
+/* ---- 动态高光：跟随鼠标的光斑，Liquid Glass 的「活」感来源 ----
+   --glass-x / --glass-y 由 App.vue 的 mousemove 实时写入 */
+.portal-app .column-dropdown::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    /* 跟随鼠标的椭圆形光斑 */
+    radial-gradient(
+      560px 320px at var(--glass-x, 28%) var(--glass-y, -10%),
+      rgba(255, 255, 255, 0.30) 0%,
+      rgba(255, 255, 255, 0.12) 26%,
+      rgba(255, 255, 255, 0.03) 52%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    /* 固定的对角高光带，作为底光 */
+    linear-gradient(116deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.02) 16%,
+      rgba(255, 255, 255, 0) 34%,
+      rgba(255, 255, 255, 0) 62%,
+      rgba(255, 255, 255, 0.05) 84%,
+      rgba(255, 255, 255, 0.12) 100%);
+  mix-blend-mode: screen;
+  transition: background-position .28s ease-out;
+}
+
+/* ---- 苹果式入场：从导航栏「生长」出来 ---- */
+@keyframes glass-grow-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) scaleY(0.92) scaleX(0.985);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scaleY(1) scaleX(1);
+    filter: blur(0);
+  }
+}
+.portal-app .column-dropdown {
+  animation: glass-grow-in .34s cubic-bezier(.22, .9, .28, 1) both;
+  transform-origin: 50% 0%;   /* 从顶部中央展开，像从导航条里渗出来 */
+}
+
+/* 内容元素依次淡入，制造层次 */
+@keyframes glass-item-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.portal-app .column-dropdown .dropdown-intro {
+  animation: glass-item-in .32s cubic-bezier(.22,.9,.28,1) .06s both;
+}
+.portal-app .column-dropdown .dropdown-tools a {
+  animation: glass-item-in .32s cubic-bezier(.22,.9,.28,1) both;
+}
+.portal-app .column-dropdown .dropdown-tools a:nth-child(1) { animation-delay: .08s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(2) { animation-delay: .105s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(3) { animation-delay: .13s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(4) { animation-delay: .155s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(5) { animation-delay: .18s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(6) { animation-delay: .205s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(7) { animation-delay: .23s; }
+.portal-app .column-dropdown .dropdown-tools a:nth-child(8) { animation-delay: .255s; }
+
+/* 内容层压在两层高光之上 */
+.portal-app .column-dropdown > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 不支持 backdrop-filter 时降级为不透明浅玻璃 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portal-app .column-dropdown {
+    background: linear-gradient(155deg, #f6f9ff 0%, #eef4fd 48%, #e7f0fc 100%);
+  }
+}
+
+/* ============ 左侧介绍区 ============ */
+.portal-app .dropdown-intro {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 10px 20px 8px 8px;
+  border-right: 1px solid rgba(140, 170, 205, 0.30);
+}
+.portal-app .dropdown-emblem {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(190, 158, 96, 0.46);
+  border-radius: 50%;
+  color: #8a6a24;
+  font-size: 25px;
+  background:
+    radial-gradient(circle at 32% 26%,
+      rgba(255, 255, 255, 0.96),
+      rgba(255, 255, 255, 0.44) 58%,
+      rgba(248, 240, 220, 0.56));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 10px rgba(140, 110, 50, 0.12);
+}
+.portal-app .dropdown-intro > strong {
+  color: #0a1729;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: .01em;
+}
+.portal-app .dropdown-intro p {
+  max-width: 150px;
+  margin: 10px 0;
+  color: #26384f;
+  font-size: 12px;
+  line-height: 1.85;
+}
+.dropdown-intro-accent {
+  margin-top: auto;
+  color: #6f5316;
+  font-size: 12px;
+  letter-spacing: .16em;
+}
+
+/* ============ 右侧工具网格 ============ */
+.portal-app .dropdown-tools {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-content: start;
+}
+/* 覆盖 academy-navigation.css 给 a 设的浅色（#eaf3ff），浅底上不可见 */
+.portal-app .dropdown-tools a {
+  min-width: 0; min-height: 72px; gap: 11px; padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #0a1729;
+  transition: background .2s, border-color .2s, box-shadow .2s, transform .2s;
+}
+.portal-app .dropdown-tools a:hover,
+.portal-app .dropdown-tools a:focus-visible {
+  /* 悬停时浮起一层更亮的玻璃，并在左上角留一个局部光斑 */
+  background:
+    radial-gradient(120% 130% at 22% 12%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.10) 100%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+  border-color: rgba(255, 255, 255, 0.80);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.30),
+    inset 1px 0 0 rgba(255, 255, 255, 0.46),
+    0 6px 20px rgba(20, 50, 90, 0.14);
+  color: #12409f;
+  transform: translateY(-1px);
+  outline: none;
+}
+/* 悬停时图标块跟着一起亮，形成「被光找到」的呼应 */
+.portal-app .dropdown-tools a:hover .tool-monogram,
+.portal-app .dropdown-tools a:focus-visible .tool-monogram {
+  background:
+    radial-gradient(circle at 30% 22%,
+      rgba(255, 255, 255, 1),
+      rgba(255, 255, 255, 0.68) 55%,
+      rgba(232, 243, 255, 0.60));
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(200, 220, 245, 0.45),
+    0 4px 14px rgba(30, 70, 120, 0.16);
+}
+.portal-app .tool-monogram {
+  width: 45px; height: 45px;
+  /* 小玻璃块：比面板更亮，像嵌在里面的亚克力片 */
+  background:
+    radial-gradient(circle at 30% 22%,
+      rgba(255, 255, 255, 0.98),
+      rgba(255, 255, 255, 0.56) 55%,
+      rgba(226, 238, 252, 0.54));
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(200, 220, 245, 0.40),
+    0 3px 10px rgba(30, 70, 120, 0.10);
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.tool-icon {
+  display: block; width: 42px; height: 42px;
+  background-image: url('/images/navigation/academy-tools-sprite.png');
+  background-size: 400% 200%;
+  background-repeat: no-repeat;
+}
+.portal-app .dropdown-tools .tool-copy { display: grid; gap: 4px; min-width: 0; }
+.portal-app .dropdown-tools strong {
+  color: #0a1729;
+  font-size: 14px;
+  font-weight: 600;
+}
+.portal-app .dropdown-tools small {
+  color: #31465e;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.tool-arrow {
+  margin-left: auto;
+  color: #6f5316;
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+}
+.dropdown-tools a:hover .tool-arrow,
+.dropdown-tools a:focus-visible .tool-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 850px) {
+  .portal-app .column-dropdown {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 0 0 22px 22px;
+  }
+  .portal-app .dropdown-intro { display: none; }
+}
+@media (max-width: 560px) {
+  .portal-app .column-dropdown {
+    width: calc(100vw - 28px);
+    padding: 10px;
+    border-radius: 0 0 20px 20px;
+    backdrop-filter: blur(36px) saturate(190%) brightness(1.08);
+    -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.08);
+  }
+  .portal-app .dropdown-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .portal-app .dropdown-tools a {
+    min-height: 64px; padding: 7px; gap: 8px; border-radius: 11px;
+  }
+  .portal-app .tool-monogram { width: 36px; height: 36px; border-radius: 10px; }
+  .tool-icon { width: 34px; height: 34px; }
+  .portal-app .dropdown-tools strong { font-size: 13px; }
+  .portal-app .dropdown-tools small { font-size: 10px; }
+  .tool-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-app .dropdown-tools a,
+  .tool-arrow { transition: none; }
+  /* 尊重系统的「减少动态效果」设置：不播放入场动画 */
+  .portal-app .column-dropdown,
+  .portal-app .column-dropdown .dropdown-intro,
+  .portal-app .column-dropdown .dropdown-tools a {
+    animation: none;
+  }
+  .portal-app .column-dropdown::after { transition: none; }
+}
+
+

@@ -1,0 +1,179 @@
+/* 白色导航栏覆盖层
+   作用：把顶部导航区（logo + 导航 + 搜索 + 登录注册）从深色星空改为白色
+   回退：删掉 main.ts 里对 nav-white.css 的 import 即可恢复
+
+   注意：只改导航区，页面内容区（hero / 侧栏 / 卡片）保持原样 */
+
+/* ══════════ 1. 导航容器背景 ══════════ */
+.portal-app .portal-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e5ea !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+}
+/* 关掉星空装饰层（原本是 ::before 上的星点 + 明灭动画）*/
+.portal-app .portal-header::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+/* ══════════ 2. 品牌区 ══════════ */
+.portal-app .portal-brand { color: #1c1c1e !important; }
+.portal-app .portal-logo { filter: none !important; }
+.portal-app .brand-copy strong {
+  color: #1c1c1e !important;
+  text-shadow: none !important;
+}
+.portal-app .brand-copy small { color: #8e8e93 !important; }
+
+/* ══════════ 3. 导航胶囊容器（恢复浅灰）══════════ */
+.portal-app .portal-nav {
+  background: #f2f2f7 !important;
+  border: 1px solid #e5e5ea !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* ══════════ 4. 导航文字（深色）══════════ */
+.portal-app .portal-nav > a,
+.portal-app .column-trigger {
+  color: #3c3c43 !important;
+}
+.portal-app .portal-nav > a:hover,
+.portal-app .column-trigger:hover {
+  color: #000000 !important;
+}
+.portal-app .portal-nav .selected,
+.portal-app .portal-nav > a.selected,
+.portal-app .column-trigger.selected {
+  color: #17457a !important;
+}
+
+/* ══════════ 5. 滑块：淡蓝液态玻璃 ══════════
+   玻璃层位于文字之下（z-index 由 portal.css 的层级保证），
+   所以文字始终清晰；滑动经过时能透出胶囊底色与相邻文字。 */
+.portal-app .nav-indicator {
+  background: rgba(168, 208, 255, 0.46) !important;
+  backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(185%) brightness(1.06) !important;
+  /* 用 box-shadow 模拟 1px 镜面边框，避免 border 改变 JS 计算的宽高 */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 10px rgba(70, 130, 200, 0.16),
+    0 0 18px rgba(150, 200, 255, 0.22) !important;
+}
+
+/* ══════════ 6. 搜索框 ══════════ */
+.portal-app .portal-search {
+  border: 1px solid #d1d1d6 !important;
+  background: #f2f2f7 !important;
+  box-shadow: none !important;
+}
+.portal-app .portal-search:hover { border-color: #c0c0c8 !important; }
+.portal-app .portal-search:focus-within {
+  border-color: #d4a853 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.16) !important;
+}
+.portal-app .portal-search input {
+  color: #1c1c1e !important;
+  background: transparent !important;
+}
+.portal-app .portal-search input::placeholder { color: #8e8e93 !important; }
+.portal-app .portal-search button {
+  color: #8e8e93 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.portal-app .portal-search button:hover {
+  color: #8a6a24 !important;
+  background: rgba(212, 168, 83, 0.14) !important;
+}
+
+/* ══════════ 7. 登录 / 注册 ══════════ */
+.portal-app .account-entry > span { color: #c7c7cc !important; }
+.portal-app .account-entry a:first-of-type {
+  border-color: #d1d1d6 !important;
+  background: #ffffff !important;
+  color: #1c1c1e !important;
+  box-shadow: none !important;
+}
+.portal-app .account-entry a:first-of-type:hover {
+  border-color: #b0b0b8 !important;
+  background: #f7f7fa !important;
+  color: #000000 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+/* 注册按钮保留金色，在白底上做一点加深以保持对比 */
+.portal-app .account-entry a:last-of-type {
+  border-color: #d9bc7c !important;
+  background: linear-gradient(145deg, #e8c078, #d4a853) !important;
+  color: #1a1408 !important;
+  box-shadow: 0 2px 8px rgba(190, 155, 80, 0.28) !important;
+}
+.portal-app .account-entry a:last-of-type:hover {
+  background: linear-gradient(145deg, #f2d08c, #e0bb6c) !important;
+  border-color: #e8c078 !important;
+  box-shadow: 0 4px 14px rgba(200, 165, 90, 0.36) !important;
+}
+
+/* 已登录的账号胶囊 */
+.portal-app .account-trigger {
+  border-color: #d1d1d6 !important;
+  background: #ffffff !important;
+  color: #1c1c1e !important;
+  box-shadow: none !important;
+}
+.portal-app .account-trigger:hover {
+  border-color: #b0b0b8 !important;
+  background: #f7f7fa !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+.portal-app .account-trigger img {
+  box-shadow: 0 0 0 1px #d1d1d6 !important;
+}
+
+/* ══════════ 8. 焦点框与激活态 ══════════ */
+.portal-app .portal-nav :is(a, button):focus-visible {
+  outline-color: #d4a853 !important;
+}
+.portal-app .account-header :focus-visible {
+  outline-color: #d4a853 !important;
+}
+/* 「高考专栏」展开时：浅灰底上用品金色高亮，和整体暖色调一致 */
+.portal-app .column-trigger[aria-expanded='true'] {
+  color: #8a6a24 !important;
+  text-shadow: 0 0 12px rgba(212, 168, 83, 0.35) !important;
+}
+
+/* ══════════ 9. 下拉菜单与账号浮层 ══════════
+   下拉面板是浅色液态玻璃（之前改过），在白导航下依然协调；
+   但账号浮层原本是深色，需要同步改浅，否则白导航里弹出一个深色面板会很突兀 */
+.portal-app .account-dropdown {
+  color: #1c1c1e !important;
+  background: #ffffff !important;
+  border-color: #e5e5ea !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+}
+.portal-app .account-preview { border-color: #e5e5ea !important; }
+.portal-app .account-preview small { color: #8e8e93 !important; }
+.portal-app .account-preview div > span { color: #8a6a24 !important; }
+.portal-app .account-dropdown > a,
+.portal-app .account-logout {
+  color: #1c1c1e !important;
+  background: transparent !important;
+}
+.portal-app .account-dropdown > a:hover,
+.portal-app .account-logout:hover {
+  color: #000000 !important;
+  background: #f2f2f7 !important;
+}
+.portal-app .account-dropdown > a > span { color: #8e8e93 !important; }
+.portal-app .account-logout { border-color: #e5e5ea !important; }
+
+/* ══════════ 10. 小屏适配 ══════════ */
+@media (max-width: 980px) {
+  .portal-app .portal-header { background: #ffffff !important; }
+}

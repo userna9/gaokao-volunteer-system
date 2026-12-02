@@ -1,0 +1,124 @@
+/* Editorial research pages — isolated so the previous visual layer can be restored. */
+.research-shell {
+  --editorial-line: #cbdce1;
+  background: var(--rw-bg);
+}
+.research-shell .research-header {
+  background: linear-gradient(120deg, #f6faf8 0%, #e5f0ed 58%, #dbe9ed 100%);
+}
+.research-shell .research-cover-image {
+  border-radius: 4px 50px 4px 50px;
+}
+.research-shell .research-related {
+  border-color: #cadcdb;
+}
+.research-shell :is(.ds-card,.ds-table-card,.ds-filter-toolbar,.group-filter-bar,.dict-nav-card,.dict-note-card,.sidebar-card,.sidebar-stat-card,.rank-chart-card,.majors-toolbar,.ranking-detail-card,.plan-stepper-card) {
+  box-shadow: none;
+}
+
+/* Archive: an open catalogue and compact document shelves. */
+.research-shell[data-research-view='library'] { --rw-bg: #edf3ef; --rw-wash: #dcece5; }
+.research-shell[data-research-view='library'] .research-header { background: #e2efea; }
+.research-shell .library-doc-layout { gap: 36px; }
+.research-shell .sidebar-card { background: transparent; border: 0; border-top: 2px solid #378478; border-radius: 0; padding: 22px 0; }
+.research-shell .sidebar-nav-btn { border-radius: 6px; }
+.research-shell .sidebar-stat-card { background: #d7eae3; border: 0; border-radius: 5px 25px 5px 5px; }
+.research-shell .filter-card { background: #e0eee8; border: 0; border-radius: 6px 24px 6px 6px; }
+.research-shell .library-file-grid { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--editorial-line); }
+.research-shell .library-file-card { display: grid; grid-template-columns: 84px minmax(0,1fr); align-items: stretch; border: 0; border-bottom: 1px solid var(--editorial-line); border-radius: 0; background: transparent; }
+.research-shell .library-file-card:hover { transform: none; box-shadow: none; background: #e5f0eb; }
+.research-shell .library-file-cover { height: auto; min-height: 130px; padding: 14px 10px; background: #d5e7df; }
+.research-shell .library-file-cover.format-pdf { background: #dbe9e5; }
+.research-shell .library-file-cover.format-csv { background: #cfe5dc; }
+.research-shell .library-paper { top: 48px; right: 9px; width: 48px; height: 68px; padding: 12px 8px; }
+.research-shell .library-paper i { margin-bottom: 5px; }
+.research-shell .library-cover-kind { display: none; }
+.research-shell .library-file-copy { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 20px; align-content: center; padding: 17px 20px; }
+.research-shell .library-file-region,.research-shell .library-file-copy h3,.research-shell .library-file-copy p { grid-column: 1; }
+.research-shell .library-file-copy h3 { min-height: 0; margin: 6px 0; }
+.research-shell .library-file-copy p { height: auto; margin: 0; }
+.research-shell .library-file-bottom { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; align-items: flex-end; justify-content: center; border: 0; padding: 0; }
+
+/* Each data tool gets a distinct working surface around its real data. */
+.research-shell[data-research-view='admissions'] { --rw-bg: #edf2f4; --rw-wash: #dcebf0; }
+.research-shell[data-research-view='admissions'] .ds-filter-toolbar { background: #dcebf0; border: 0; border-left: 4px solid #5293a9; border-radius: 4px 22px 4px 4px; }
+.research-shell[data-research-view='groups'] { --rw-bg: #edf4f2; --rw-wash: #dceee8; }
+.research-shell[data-research-view='groups'] .group-filter-bar { background: #d9ebe4; border: 0; border-radius: 4px 25px 4px 4px; }
+.research-shell[data-research-view='score-rank'] { --rw-bg: #edf2f8; --rw-wash: #dce8f4; }
+.research-shell[data-research-view='score-rank'] .ds-filter-toolbar { background: #dce8f4; border: 0; border-radius: 22px 4px 4px 4px; }
+.research-shell[data-research-view='score-rank'] .ds-kpi-grid { background: #dbe8f3; border: 0; border-radius: 4px; }
+.research-shell[data-research-view='score-rank'] .rank-chart-card { background: #f7fafc; border: 0; border-radius: 4px 26px 4px 4px; }
+.research-shell[data-research-view='dictionary'] { --rw-bg: #f1f3ed; --rw-wash: #e2ebda; }
+.research-shell .dict-nav-card { background: #e2ebda; border: 0; border-radius: 4px 24px 4px 4px; }
+.research-shell .dict-note-card { background: #e6ede7; border-radius: 4px; }
+.research-shell .dict-toolbar { border-radius: 4px 22px 4px 4px; background: #eaf0e7; border: 0; }
+.research-shell[data-research-view='plan'] { --rw-bg: #edf2f4; --rw-wash: #deebed; }
+.research-shell .plan-stepper-card { border: 0; border-radius: 5px 30px 5px 5px; background: #f8fbfb; }
+.research-shell .plan-step-progress { background: #d7e9e8; }
+.research-shell .plan-context { background: #d2e4e5; border: 0; }
+.research-shell .stepper-footer { background: #e6eff0; }
+.research-shell :is(.ds-table-card,.rank-chart-card) { border-radius: 4px 24px 4px 4px; }
+.research-shell .ds-table-header { border-bottom: 1px solid var(--editorial-line); }
+
+/* Ranking: a reading desk with a vertical index instead of four identical cards. */
+.research-shell[data-research-view='university-rankings'] { --rw-bg: #f0f0f6; --rw-wash: #e6e6f4; }
+.research-shell[data-research-view='university-rankings'] .research-header { background: linear-gradient(110deg,#f3f1f8,#dedfee); }
+.research-shell .rankings-grid { display: grid; grid-template-columns: 290px minmax(0,1fr); gap: 40px; align-items: start; }
+.research-shell .selector-head { display: block; padding: 0 0 18px; border-bottom: 2px solid #7778a6; }
+.research-shell .selector-head p { margin: 8px 0 0; }
+.research-shell .selector-list { display: grid; grid-template-columns: 1fr; gap: 0; }
+.research-shell .selector-item { min-height: 108px; grid-template-columns: 70px minmax(0,1fr); align-items: center; gap: 12px; padding: 18px 12px; border: 0; border-bottom: 1px solid #d1d3e2; border-radius: 0; background: transparent; }
+.research-shell .selector-item.active { box-shadow: inset 3px 0 var(--rw-accent); background: #e4e5f1; border-color: #c7c9dc; }
+.research-shell .selector-item::after { top: 18px; right: 12px; }
+.research-shell .selector-index { font-size: 23px; }
+.research-shell .ranking-detail-card { border: 0; border-top: 2px solid #7778a6; border-radius: 0; background: #f8f8fc; padding: 32px; }
+.research-shell .ranking-board { border-radius: 4px 22px 4px 4px; }
+
+/* Majors: one large lead story, followed by two compact editorial rows. */
+.research-shell[data-research-view='popular-majors'] { --rw-bg: #eff2f7; --rw-wash: #dfe8f4; }
+.research-shell[data-research-view='popular-majors'] .research-header { background: linear-gradient(110deg,#eaf2f6,#d9e6f0); }
+.research-shell .majors-toolbar { background: #dee9f1; border: 0; border-radius: 5px 24px 5px 5px; }
+.research-shell .major-spotlight-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-rows: repeat(2,minmax(160px,1fr)); gap: 16px 28px; }
+.research-shell .major-feature { border: 0; border-radius: 0; background: transparent; box-shadow: none; display: grid; grid-template-columns: 42% minmax(0,1fr); border-bottom: 1px solid #c9d7e0; }
+.research-shell .major-feature:hover { transform: none; box-shadow: none; }
+.research-shell .major-feature:first-child { grid-row: 1 / span 2; display: flex; flex-direction: column; background: #dce8ec; border: 0; }
+.research-shell .major-feature:first-child .major-feature-image { height: 230px; }
+.research-shell .major-feature:not(:first-child) .major-feature-image { height: 100%; min-height: 160px; }
+.research-shell .major-feature-copy { padding: 21px; }
+.research-shell .major-feature:first-child .major-feature-copy { flex: 1; }
+.research-shell .majors-grid { border: 0; border-top: 2px solid #8ba6b9; border-radius: 0; background: transparent; }
+.research-shell .major-rank-card { padding-inline: 12px; border-color: #cbd9e1; }
+
+/* Dark mode preserves the same composition with legible surfaces. */
+html[data-user-theme='dark'] .research-shell { --editorial-line: #3b5362; background: #101f2d; }
+html[data-user-theme='dark'] .research-shell[data-research-view] { --rw-bg: #101f2d; --rw-wash: #203d50; }
+html[data-user-theme='dark'] .research-shell .research-header { background: linear-gradient(115deg,#172d3c,#203b48); }
+html[data-user-theme='dark'] .research-shell :is(.sidebar-stat-card,.filter-card,.ds-filter-toolbar,.group-filter-bar,.dict-nav-card,.dict-note-card,.dict-toolbar,.plan-step-progress,.plan-context,.stepper-footer,.majors-toolbar,.major-feature:first-child,.ds-kpi-grid,.rank-chart-card,.ranking-detail-card) { background: #1d3443; color: var(--rw-ink); }
+html[data-user-theme='dark'] .research-shell :is(.selector-item.active,.library-file-card:hover) { background: #274355; }
+html[data-user-theme='dark'] .research-shell .library-file-cover { background: #304953; }
+html[data-user-theme='dark'] .research-shell .library-file-cover :is(.library-file-format,.library-cover-kind) { color: #e5f2f1; }
+
+@media (max-width: 900px) {
+  .research-shell .rankings-grid { grid-template-columns: 1fr; gap: 24px; }
+  .research-shell .selector-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .research-shell .selector-item { min-height: 100px; }
+}
+@media (max-width: 700px) {
+  .research-shell .library-doc-layout { gap: 18px; }
+  .research-shell .sidebar-card { padding: 15px 12px; }
+  .research-shell .library-file-card { grid-template-columns: 70px minmax(0,1fr); }
+  .research-shell .library-file-cover { min-height: 155px; }
+  .research-shell .library-paper { right: 6px; width: 44px; }
+  .research-shell .library-file-copy { display: block; padding: 15px; }
+  .research-shell .library-file-bottom { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .research-shell .major-spotlight-grid { grid-template-columns: 1fr; grid-template-rows: auto; gap: 16px; }
+  .research-shell .major-feature:first-child { grid-row: auto; }
+  .research-shell .major-feature:first-child .major-feature-image { height: 190px; }
+  .research-shell .major-feature:not(:first-child) { grid-template-columns: 110px minmax(0,1fr); }
+  .research-shell .major-feature:not(:first-child) .major-feature-image { min-height: 150px; }
+  .research-shell .selector-item { grid-template-columns: 1fr; gap: 8px; min-height: 125px; }
+  .research-shell .ranking-detail-card { padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-shell .major-feature:hover img { transform: none; }
+}
