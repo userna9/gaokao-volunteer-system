@@ -1,0 +1,68 @@
+{
+  "ujs24": {
+    "school": "江苏大学",
+    "year": 2024,
+    "url": "https://zb.ujs.edu.cn/info/1132/13778.htm",
+    "sha256_html": "729b5b5dde65d76f4526f9ed3260a1e59fba169146edcb5a1b0e36596108ec5d"
+  },
+  "ujs25": {
+    "school": "江苏大学",
+    "year": 2025,
+    "url": "https://zb.ujs.edu.cn/info/1132/15478.htm",
+    "sha256_html": "de68dc4db1b2dab7a04169a97ac48fc02120a1fce8e9c1a5c3632a4ad9d81dc6"
+  },
+  "ujs": {
+    "school": "江苏大学",
+    "year": 2026,
+    "url": "https://zb.ujs.edu.cn/info/1132/19458.htm",
+    "sha256_html": "b155e4cb76b7170009e68c0f079cc7bd767e7af15d25a27797d9188b23fa0255"
+  },
+  "ncwu": {
+    "school": "华北水利水电大学",
+    "year": 2026,
+    "url": "https://www2.ncwu.edu.cn/zhaoshengwang/lntj/fjs.htm",
+    "sha256_html": "bc6b6ca3096f3422e4fcef51d723b6c4b94d8680b16b2514dbd4c8c1411c0d51"
+  },
+  "czu": {
+    "school": "池州学院",
+    "year": 2026,
+    "url": "https://zs.czu.edu.cn/info/1005/1787.htm",
+    "sha256_html": "97d3fb2e0bc48c5b857080c8b8c8231328f809944202f6f107a9fbe733560c23"
+  },
+  "asasu": {
+    "school": "四川文理学院",
+    "year": 2025,
+    "url": "https://zjc.sasu.edu.cn/info/1025/5436.htm",
+    "sha256_html": "8429676c4fedba1b8a55cc5cf3d29852b15f5223f9c5899d0a23fe6b2bb8558f"
+  },
+  "fpnu24": {
+    "school": "福建技术师范学院",
+    "year": 2024,
+    "url": "https://zsb.fpnu.edu.cn/info/1061/2398.htm",
+    "sha256_html": "8886813be38530989e323a25bf3a747c7180c3e8140aefe8f60bfa107b0643f3"
+  },
+  "fpnu25": {
+    "school": "福建技术师范学院",
+    "year": 2025,
+    "url": "https://zsb.fpnu.edu.cn/info/1061/4609.htm",
+    "sha256_html": "000dc2975e62481e33804ab30ddf0d9f642964485669cf579726fbb8bd0d5685"
+  },
+  "ecnu": {
+    "school": "华东师范大学",
+    "year": 2025,
+    "url": "https://xxgk.ecnu.edu.cn/e9/c6/c11767a715206/page.htm",
+    "sha256_html": "d6285854f9b4b7677c0c8f571b3a66c86a73989d439fb79b4806ea00746d0832"
+  },
+  "jnu": {
+    "school": "暨南大学",
+    "year": 2025,
+    "url": "https://zsb.jnu.edu.cn/_s145/2026/0518/c33879a855595/page.psp",
+    "sha256_html": "bb3b7ec9e983bfa7f0dbb706ba05c9f8b39db937519d3cd01d9c78b00357b26e"
+  },
+  "tiangong": {
+    "school": "天津工业大学",
+    "year": 2025,
+    "url": "https://zsb.tiangong.edu.cn/2025/1229/c196a111752/page.htm",
+    "sha256_html": "87af9488ac5e869227e3689aa996c23e0a8eaf58dd7d8b513e23b7d97e3fcc6c"
+  }
+}

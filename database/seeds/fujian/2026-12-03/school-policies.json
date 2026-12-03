@@ -1,0 +1,126 @@
+[
+  {
+    "school_id": 103,
+    "school_name": "福州大学",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-fzu-schoolwide",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "福州大学2026—2027学年本科生转专业工作通知",
+          "source_url": "https://jwch.fzu.edu.cn/info/1036/14858.htm",
+          "source_note": "2026-10-21",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "面向符合校级转专业管理办法的大一、大二和大三在读学生。各学院按教务处通知公布转入条件和考核方案。",
+          "sections": [
+            {
+              "title": "适用年级",
+              "text": "大一、大二和大三在读学生须满足《福州大学本科生转专业管理实施办法》的申请条件。"
+            },
+            {
+              "title": "接收人数",
+              "text": "各专业面向大一、大二、大三的接收上限分别为该专业入学时实际招生人数的20%、5%和3%。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 476,
+    "school_name": "闽南师范大学",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-mnnu-schoolwide",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "闽南师范大学2026—2027学年转专业工作通知",
+          "source_url": "https://jwc.mnnu.edu.cn/info/1030/10806.htm",
+          "source_note": "2026-09-28",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "通知面向2025级和2026级学生，公布了申请、学院考核及审核安排。",
+          "sections": [
+            {
+              "title": "接收名额",
+              "text": "各专业转入计划在当年该专业实际招生人数的15%以内。"
+            },
+            {
+              "title": "办法与方案",
+              "text": "具体接收条件、材料、考核方式依教务处公布的各学院工作方案。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 1893,
+    "school_name": "福州大学至诚学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-fdzc-schoolwide",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "福州大学至诚学院学生转专业管理办法（2026年版）",
+          "source_url": "https://dqgc.fdzcxy.edu.cn/2026/0929/c132a121939/page.htm",
+          "source_note": "福大至诚教〔2026〕25号",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "校级办法自2026年9月1日起施行，适用于普通全日制本科在读学生。",
+          "sections": [
+            {
+              "title": "申请时间",
+              "text": "原则上在入学后第一学期末和第三学期末受理申请。"
+            },
+            {
+              "title": "录取与限制",
+              "text": "接收人数按学校公布计划执行。超额申请时按专业考核择优录取。专升本等特殊招生、未读满一学期和处于毕业学年的学生在不予转专业的范围内。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 474,
+    "school_name": "福建理工大学",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-fjut-schoolwide",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "福建理工大学2026—2027学年本科生转专业工作方案及管理规定",
+          "source_url": "https://eco.fjut.edu.cn/2026/1118/c9622a273836/page.htm",
+          "source_note": "城市与环境学院发布的通知，附件1和附件9为校级文件",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "院系公示页附校级工作方案及《福建理工大学本科生转专业管理规定》（福工大教〔2026〕18号），并载有城市与环境学院具体办理和考核安排。",
+          "sections": [
+            {
+              "title": "校级文件",
+              "text": "请在原文中打开附件1和附件9核查学校办法。"
+            },
+            {
+              "title": "院系要求",
+              "text": "同页附件2、附件3为城市与环境学院实施细则和申请材料要求。"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
