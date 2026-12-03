@@ -1,0 +1,168 @@
+[
+  {
+    "school_id": 1860,
+    "school_name": "宁德师范学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2025-transfer-ndnu-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "宁德师范学院本科学生转专业实施办法（2025年修订）",
+          "year": 2025,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "办法从2025级学生开始执行。通常在第一学年第二学期集中办理，一名学生在校期间只能转一次专业。",
+          "source_url": "https://jwc.ndnu.edu.cn/__local/2/A4/7F/55DB94D156BA406EDE123238948_553D39FC_26A19.pdf",
+          "source_note": "宁师院教〔2025〕22号，2025年7月11日印发",
+          "sections": [
+            {
+              "title": "接收名额",
+              "text": "跨专业转入上限为该专业当年实际招生人数的15%，具体名额以学校当年公告为准。退役复学、复学无后续专业等特殊情况有单列规定。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 475,
+    "school_name": "泉州师范学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-qztc-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "泉州师范学院2026年春季学期本科生转专业申请及管理办法",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "春季学期线上申请的正式通知。学校管理办法及系统操作说明可在原文附件中查看。",
+          "source_url": "https://www.qztc.edu.cn/jwc/_t41/2026/0109/c1025a290942/page.htm",
+          "source_note": "教务处2026年1月9日发布，附学校管理办法和申请流程",
+          "sections": [
+            {
+              "title": "考核方案",
+              "text": "教务处另发布2025级符合条件本科生的分学院考核方案，接收要求依对应学院方案。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 1861,
+    "school_name": "福建商学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2027-transfer-fjbu-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "福建商学院2027年本科生转专业报名通知",
+          "year": 2027,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "原则上面向一年级本科生，或申请转入低年级的高年级学生。各专业名额、接收条件与考核要求见原文附件1。",
+          "source_url": "https://jwc.fjbu.edu.cn/info/1061/17162.htm",
+          "source_note": "教务处于2026年11月20日发布，适用2027年转专业工作",
+          "sections": [
+            {
+              "title": "志愿与录取",
+              "text": "学生最多填报3个专业。学校优先处理高年级转低年级申请，剩余名额依志愿顺序分轮录取。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 1888,
+    "school_name": "厦门大学嘉庚学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-xujc-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "厦门大学嘉庚学院本科学生转专业管理办法（2026年修订）",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "每学期下半学期可按学校通知申请，最多填报两个志愿。申请须通过初审和复审，必要时参加选拔考试。",
+          "source_url": "https://jwb.xujc.com/2017/0216/c3415a53133/page.htm",
+          "source_note": "教务部2026年8月24日发布，厦大嘉教〔2026〕30号",
+          "sections": [
+            {
+              "title": "申请限制",
+              "text": "入学未满一学期、已转过专业或处于毕业学年的学生原则上不能申请。设计与创意学院、音乐与舞蹈学院学生仅限院内转，专升本学生不能申请。"
+            },
+            {
+              "title": "学籍与学分",
+              "text": "转入后原则上编入同一年级，已修课程按转入专业培养方案申请认定，尚未修读或无法认定的课程需补修。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 1518,
+    "school_name": "河南城建学院",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-huuc-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "河南城建学院2025—2026学年本科生转专业报名通知",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "该轮报名为2026年3月2日至3日，纸质申请表交所在学院教务办公室。",
+          "source_url": "https://jwc.huuc.edu.cn/info/1019/5310.htm",
+          "source_note": "教务处2026年1月13日发布，通知对应2026年春季报名",
+          "sections": [
+            {
+              "title": "接收与考核",
+              "text": "二级学院负责公布接收计划、具体条件、考核方式和后续时间。通知附件列有各二级学院工作方案。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "school_id": 1023,
+    "school_name": "阜阳师范大学",
+    "profile": {},
+    "items": [
+      {
+        "external_key": "2026-transfer-fynu-official",
+        "kind": "policy",
+        "published": true,
+        "data": {
+          "title": "阜阳师范大学2026—2027学年普通本科学生转专业工作通知",
+          "year": 2026,
+          "policy_type": "transfer",
+          "scope": "普通全日制本科",
+          "summary": "该轮面向2025级和2026级普通本科学生，可申请两个专业。各学院按志愿顺序和考核成绩择优接收。",
+          "source_url": "https://www.fynu.edu.cn/jwc/info/1045/2979.htm",
+          "source_note": "教务处2026年11月18日发布，依据校教〔2026〕16号",
+          "sections": [
+            {
+              "title": "接收名额和选科",
+              "text": "各专业接收计划原则上不超过该专业当年招生计划的30%。新高考考生还需核对接收学院的选科要求。"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
