@@ -24,6 +24,7 @@ from src.routers.ai_advisor import router as ai_advisor_router
 from src.routers.major_heat import router as major_heat_router
 from src.routers.ai_history import router as ai_history_router
 from src.routers.plan import router as plan_router
+from data_platform.api import router as data_platform_router
 
 app = FastAPI(title='高考志愿数据查询', version='3.0.0')
 install_auth(app)
@@ -42,6 +43,8 @@ app.include_router(ai_advisor_router)
 app.include_router(major_heat_router)
 app.include_router(ai_history_router)
 app.include_router(plan_router)
+# 已验收官方证据库只读接口；须在根路径静态挂载之前注册，否则 /api/data 会被前端兜底吞掉。
+app.include_router(data_platform_router)
 
 _media = ROOT / 'data_content' / 'media'
 _media.mkdir(parents=True, exist_ok=True)
