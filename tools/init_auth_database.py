@@ -84,12 +84,13 @@ def main():
             if args.apply:
                 if existing:
                     raise RuntimeError('gaokao_app already contains tables. No schema or account was overwritten; use a migration or --verify-only.')
-                sql = (ROOT / 'database/auth_schema_v2.sql').read_text(encoding='utf-8-sig')
-                sql = '\n'.join(line for line in sql.splitlines() if not line.lstrip().startswith('--'))
-                statements = [part.strip() for part in sql.split(';') if part.strip()]
-                # The versioned schema has no semicolons inside quoted strings.
-                for statement in statements:
-                    cur.execute(statement)
+                for schema in ('auth_schema_v2.sql', 'auth_rate_limits_v3.sql', 'auth_registration_email_v4.sql',
+                               'auth_account_management_v5.sql'):
+                    sql = (ROOT / 'database' / schema).read_text(encoding='utf-8-sig')
+                    sql = '\n'.join(line for line in sql.splitlines() if not line.lstrip().startswith('--'))
+                    for statement in (part.strip() for part in sql.split(';')):
+                        if statement:
+                            cur.execute(statement)
                 # MySQL DDL commits independently. Seed account/profile atomically after DDL.
                 conn.begin()
                 cur.execute("INSERT INTO users (username,password_hash,role,status) VALUES (%s,%s,'admin','active')", (args.username, encoded))

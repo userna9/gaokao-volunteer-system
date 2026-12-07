@@ -7,7 +7,7 @@ export const authNotice = ref('')
 export const authServiceError = ref('')
 let csrf = ''
 export class ApiError extends Error {
-  constructor(public code: string, message: string, public status: number) { super(message) }
+  constructor(public code: string, message: string, public status: number, public retryAfter = 0) { super(message) }
 }
 
 async function fetchCsrf() {
@@ -29,7 +29,9 @@ export async function authRequest(path: string, method = 'GET', body?: unknown, 
         csrf = ''
         await fetchCsrf()
       }
-      throw new ApiError(data?.error?.code || 'REQUEST_FAILED', data?.error?.message || (typeof data?.detail === 'string' ? data.detail : '操作失败，请稍后重试'), response.status)
+      throw new ApiError(data?.error?.code || 'REQUEST_FAILED',
+        data?.error?.message || (typeof data?.detail === 'string' ? data.detail : '操作失败，请稍后重试'),
+        response.status, Number(response.headers.get('Retry-After')) || 0)
     }
     if (data?.csrf_token) csrf = data.csrf_token
     return data

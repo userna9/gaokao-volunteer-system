@@ -22,7 +22,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
         <a href="/account/?tab=favorites" @click.prevent="navigate('account', 'favorites')">我的收藏<span>查看收藏的院校</span></a>
         <a href="/account/?tab=volunteer-plans" @click.prevent="navigate('account', 'volunteer-plans')">我的志愿表<span>按文件夹整理备选院校</span></a>
         <a href="/account/?tab=security" @click.prevent="navigate('account', 'security')">账号安全<span>修改密码</span></a>
-        <a v-if="currentUser.role === 'admin'" href="/account/?tab=users" @click.prevent="navigate('account', 'users')">用户管理<span>查看注册账号</span></a>
+        <a v-if="currentUser.role === 'admin'" href="/account/?tab=users" @click.prevent="navigate('account', 'users')">用户管理<span>查看和管理注册账号</span></a>
         <button class="account-logout" @click="logout" :disabled="busy">{{ busy ? '正在退出…' : '退出登录' }}</button>
         <p v-if="error" class="account-menu-error" role="alert">{{ error }}</p>
       </div>

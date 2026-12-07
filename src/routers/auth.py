@@ -6,24 +6,28 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import io
+import logging
 import os
 from pathlib import Path
 import re
 import secrets
+import smtplib
 import threading
 import unicodedata
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerificationError, VerifyMismatchError
-from fastapi import APIRouter, File, Query, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Path as ApiPath, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+
+from src.services import registration_mail
 
 router = APIRouter(prefix='/api/auth', tags=['accounts'])
 AVATARS = ('blue', 'teal', 'violet', 'rose', 'amber', 'slate')
@@ -37,6 +41,12 @@ HASHER = PasswordHasher(type=Type.ID, memory_cost=65536, time_cost=3, parallelis
 HASH_SLOTS = threading.BoundedSemaphore(2)
 _dummy_hash = None
 _dummy_lock = threading.Lock()
+logger = logging.getLogger(__name__)
+EMAIL_CODE_TTL = 600
+EMAIL_CODE_RESEND_DELAY = 60
+EMAIL_CODE_ATTEMPTS = 5
+EMAIL_LOCAL_PART = re.compile(r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*", re.ASCII)
+EMAIL_DOMAIN_PART = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', re.ASCII)
 
 
 class AuthError(Exception):
@@ -161,21 +171,32 @@ def nickname(value, fallback=''):
     return value
 
 
-def rate_limit(request, purpose, limit, seconds):
-    # Shared MySQL buckets work across workers; never trust external forwarding headers.
-    source = request.client.host if request.client else 'unknown'
+def rate_limit_bucket(conn, purpose, source, limit, seconds):
     key = hashlib.sha256((purpose + ':' + source).encode()).digest()
     current = now()
+    conn.execute(text('INSERT IGNORE INTO auth_rate_limits (bucket_key,hits,expires_at) VALUES (:key,0,:expiry)'),
+                 {'key': key, 'expiry': current + timedelta(seconds=seconds)})
+    row = conn.execute(text(
+        'SELECT hits,expires_at FROM auth_rate_limits WHERE bucket_key=:key FOR UPDATE'
+    ), {'key': key}).mappings().one()
+    expired = row['expires_at'] <= current
+    hits = 0 if expired else row['hits']
+    expiry = current + timedelta(seconds=seconds) if expired else row['expires_at']
+    if hits >= limit:
+        fail(429, 'RATE_LIMITED', '操作过于频繁，请稍后重试', max(1, int((expiry - current).total_seconds())))
+    conn.execute(text('UPDATE auth_rate_limits SET hits=:hits,expires_at=:expiry WHERE bucket_key=:key'),
+                 {'hits': hits + 1, 'expiry': expiry, 'key': key})
+
+
+def client_address(request):
+    # Uvicorn accepts forwarding headers from the trusted local proxy only.
+    return request.client.host if request.client else 'unknown'
+
+
+def rate_limit(request, purpose, limit, seconds):
+    # Shared MySQL buckets work across workers.
     with database() as conn:
-        conn.execute(text('INSERT IGNORE INTO auth_rate_limits (bucket_key,hits,expires_at) VALUES (:key,0,:expiry)'), {'key': key, 'expiry': current + timedelta(seconds=seconds)})
-        row = conn.execute(text('SELECT hits,expires_at FROM auth_rate_limits WHERE bucket_key=:key FOR UPDATE'), {'key': key}).mappings().one()
-        hits = 0 if row['expires_at'] <= current else row['hits']
-        expiry = current + timedelta(seconds=seconds) if row['expires_at'] <= current else row['expires_at']
-        allowed = hits < limit
-        if allowed:
-            conn.execute(text('UPDATE auth_rate_limits SET hits=:hits,expires_at=:expiry WHERE bucket_key=:key'), {'hits': hits + 1, 'expiry': expiry, 'key': key})
-    if not allowed:
-        fail(429, 'RATE_LIMITED', '操作过于频繁，请稍后重试', max(1, int((expiry-current).total_seconds())))
+        rate_limit_bucket(conn, purpose, client_address(request), limit, seconds)
 
 
 def public(row):
@@ -232,8 +253,24 @@ class Credentials(Input):
     password: str = Field(min_length=1, max_length=128)
 
 
-class Registration(Credentials):
+class AccountEmail(Input):
+    email: str = Field(min_length=3, max_length=254)
+
+
+class AccountEmailCode(AccountEmail):
+    email_code: str = Field(pattern=r'^[0-9]{6}$')
+
+
+class Registration(Credentials, AccountEmailCode):
     nickname: str | None = Field(default=None, max_length=50)
+
+
+class ResetPassword(AccountEmailCode):
+    new_password: str = Field(min_length=1, max_length=128)
+
+
+class AdminUserStatus(Input):
+    status: Literal['active', 'disabled']
 
 
 class Profile(Input):
@@ -250,22 +287,210 @@ class ChangePassword(Password):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+def normalize_email(value):
+    address = value.strip().lower()
+    local, separator, domain = address.rpartition('@')
+    labels = domain.split('.')
+    if (not separator or len(local) > 64 or not EMAIL_LOCAL_PART.fullmatch(local)
+            or len(labels) < 2 or not all(EMAIL_DOMAIN_PART.fullmatch(label) for label in labels)):
+        fail(422, 'EMAIL_INVALID', '请输入有效的邮箱地址')
+    return address
+
+
+def email_code_key():
+    key = os.getenv('AUTH_REGISTRATION_CODE_KEY', '').encode()
+    if len(key) < 32:
+        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
+    return key
+
+
+def lock_registration_code(conn, address_key):
+    return conn.execute(text(
+        'SELECT nonce,code_hash,resend_at,expires_at,attempts '
+        'FROM auth_registration_email_codes WHERE email_key=:key FOR UPDATE'
+    ), {'key': address_key}).mappings().first()
+
+
+def registration_code_hash(key, address_key, nonce, code):
+    return hmac.digest(key, b'registration-code:' + address_key + nonce + code.encode('ascii'), 'sha256')
+
+
+@router.post('/register/email-code')
+def request_registration_code(body: AccountEmail, request: Request):
+    check_origin(request)
+    address = normalize_email(body.email)
+    key = email_code_key()
+    try:
+        mail = registration_mail.settings()
+    except ValueError:
+        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
+
+    rate_limit(request, 'registration_email_ip', 20, 3600)
+    address_key = hmac.digest(key, b'registration-address:' + address.encode('ascii'), 'sha256')
+    nonce = secrets.token_bytes(16)
+    code = f'{secrets.randbelow(1_000_000):06d}'
+    code_hash = registration_code_hash(key, address_key, nonce, code)
+    current = now()
+    values = {'key': address_key, 'nonce': nonce, 'hash': code_hash,
+              'resend': current + timedelta(seconds=EMAIL_CODE_RESEND_DELAY),
+              'expiry': current + timedelta(seconds=EMAIL_CODE_TTL)}
+    with database() as conn:
+        # Insert a lockable row for first-time recipients. Only one request reserves a send.
+        conn.execute(text(
+            'INSERT IGNORE INTO auth_registration_email_codes '
+            '(email_key,nonce,code_hash,resend_at,expires_at) VALUES (:key,:nonce,:hash,:current,:current)'
+        ), {**values, 'current': current})
+        existing = lock_registration_code(conn, address_key)
+        if existing['resend_at'] > current:
+            retry = max(1, int((existing['resend_at'] - current).total_seconds() + 0.999))
+            fail(429, 'EMAIL_CODE_RESEND', '请稍后再发送验证码', retry)
+        rate_limit_bucket(conn, 'registration_email_target', address_key.hex(), 8, 86400)
+        rate_limit_bucket(conn, 'registration_email_total', 'service', 100, 900)
+        conn.execute(text(
+            'UPDATE auth_registration_email_codes SET nonce=:nonce,code_hash=:hash,resend_at=:resend,'
+            'expires_at=:expiry,attempts=0 WHERE email_key=:key'
+        ), values)
+
+    try:
+        registration_mail.send_code(mail, address, code, EMAIL_CODE_TTL)
+    except (OSError, smtplib.SMTPException, ValueError) as exc:
+        logger.warning('Registration email delivery failed (%s)', type(exc).__name__)
+        with database() as conn:
+            conn.execute(text(
+                'DELETE FROM auth_registration_email_codes WHERE email_key=:key AND nonce=:nonce'
+            ), values)
+        fail(503, 'EMAIL_DELIVERY_FAILED', '验证码邮件发送失败，请稍后重试')
+    return {'expires_in': EMAIL_CODE_TTL, 'retry_after': EMAIL_CODE_RESEND_DELAY}
+
+
 @router.post('/register', status_code=201)
 def register(body: Registration, request: Request):
     check_origin(request)
-    rate_limit(request, 'register', 5, 3600)
     account = username(body.username)
     display = nickname(body.nickname, account)
     password = new_password(body.password)
-    encoded = run_hash(lambda: HASHER.hash(password))
+    address = normalize_email(body.email)
+    key = email_code_key()
+    address_key = hmac.digest(key, b'registration-address:' + address.encode('ascii'), 'sha256')
+    rate_limit(request, 'registration_code_attempt', 30, 600)
     try:
         with database() as conn:
-            result = conn.execute(text('INSERT INTO users (username,password_hash) VALUES (:name,:hash)'), {'name': account, 'hash': encoded})
-            conn.execute(text('INSERT INTO user_profiles (user_id,nickname,avatar_key) VALUES (:id,:name,:avatar)'), {'id': result.lastrowid, 'name': display, 'avatar': 'blue'})
-            result = public(load_user(conn, result.lastrowid))
-    except IntegrityError:
-        fail(409, 'USERNAME_TAKEN', '这个账号已被使用，请换一个')
+            challenge = lock_registration_code(conn, address_key)
+            current = now()
+            if not challenge or challenge['expires_at'] <= current:
+                fail(422, 'EMAIL_CODE_EXPIRED', '请为当前邮箱获取新的验证码')
+            if challenge['attempts'] >= EMAIL_CODE_ATTEMPTS:
+                fail(422, 'EMAIL_CODE_ATTEMPTS', '验证码错误次数过多，请重新发送')
+            supplied = registration_code_hash(key, address_key, challenge['nonce'], body.email_code)
+            valid = hmac.compare_digest(supplied, challenge['code_hash'])
+            if valid:
+                rate_limit_bucket(conn, 'register', client_address(request), 5, 3600)
+                encoded = run_hash(lambda: HASHER.hash(password))
+                created = conn.execute(text(
+                    'INSERT INTO users (username,password_hash,email,email_verified_at) '
+                    'VALUES (:name,:hash,:email,:now)'
+                ), {'name': account, 'hash': encoded, 'email': address, 'now': current})
+                conn.execute(text('INSERT INTO user_profiles (user_id,nickname,avatar_key) VALUES (:id,:name,:avatar)'),
+                             {'id': created.lastrowid, 'name': display, 'avatar': 'blue'})
+                conn.execute(text('DELETE FROM auth_registration_email_codes WHERE email_key=:key'), {'key': address_key})
+                result = public(load_user(conn, created.lastrowid))
+            else:
+                conn.execute(text('UPDATE auth_registration_email_codes SET attempts=attempts+1 WHERE email_key=:key'),
+                             {'key': address_key})
+    except IntegrityError as exc:
+        code = getattr(exc.orig, 'args', ())
+        if code and code[0] == 1062:
+            fail(409, 'ACCOUNT_ALREADY_USED', '登录账号或邮箱已被使用')
+        raise
+    if not valid:
+        fail(422, 'EMAIL_CODE_INVALID', '验证码不正确，请检查邮件后重试')
     return {'user': result}
+
+
+def reset_account(conn, address):
+    return conn.execute(text(
+        "SELECT id,auth_version FROM users WHERE email=:email AND email_verified_at IS NOT NULL "
+        "AND status='active' FOR UPDATE"
+    ), {'email': address}).mappings().first()
+
+
+def reset_code_hash(key, account, address, nonce, code):
+    binding = f"password-reset:{account['id']}:{account['auth_version']}:{address}".encode('ascii')
+    return hmac.digest(key, binding + nonce + code.encode('ascii'), 'sha256')
+
+
+def deliver_reset_code(mail, address, code):
+    try:
+        registration_mail.send_code(mail, address, code, EMAIL_CODE_TTL, action='密码重置')
+    except (OSError, smtplib.SMTPException, ValueError) as error:
+        logger.warning('Password reset email delivery failed (%s)', type(error).__name__)
+
+
+@router.post('/password-reset/email-code')
+def request_password_reset(body: AccountEmail, request: Request, background: BackgroundTasks):
+    check_origin(request)
+    address = normalize_email(body.email)
+    key = email_code_key()
+    try:
+        mail = registration_mail.settings()
+    except ValueError:
+        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
+
+    rate_limit(request, 'reset_email_ip', 20, 3600)
+    address_key = hmac.digest(key, b'reset-limit:' + address.encode('ascii'), 'sha256').hex()
+    with database() as conn:
+        # Apply the same address limits and response before checking whether an account exists.
+        rate_limit_bucket(conn, 'reset_email_cooldown', address_key, 1, EMAIL_CODE_RESEND_DELAY)
+        rate_limit_bucket(conn, 'reset_email_daily', address_key, 8, 86400)
+        rate_limit_bucket(conn, 'reset_email_global', 'all', 100, 900)
+        account = reset_account(conn, address)
+        if account:
+            code = f'{secrets.randbelow(1_000_000):06d}'
+            nonce = secrets.token_bytes(16)
+            conn.execute(text('''
+                INSERT INTO auth_password_reset_codes (user_id,nonce,code_hash,expires_at)
+                VALUES (:id,:nonce,:hash,:expiry)
+                ON DUPLICATE KEY UPDATE nonce=:nonce,code_hash=:hash,expires_at=:expiry,attempts=0
+            '''), {'id': account['id'], 'nonce': nonce, 'hash': reset_code_hash(key, account, address, nonce, code),
+                   'expiry': now() + timedelta(seconds=EMAIL_CODE_TTL)})
+    if account:
+        background.add_task(deliver_reset_code, mail, address, code)
+    return {'expires_in': EMAIL_CODE_TTL, 'retry_after': EMAIL_CODE_RESEND_DELAY}
+
+
+@router.post('/password-reset', status_code=204)
+def reset_password(body: ResetPassword, request: Request):
+    check_origin(request)
+    address = normalize_email(body.email)
+    password = new_password(body.new_password)
+    key = email_code_key()
+    rate_limit(request, 'reset_code_attempt', 30, 600)
+
+    valid = False
+    with database() as conn:
+        account = reset_account(conn, address)
+        if account:
+            params = {'id': account['id']}
+            challenge = conn.execute(text(
+                'SELECT nonce,code_hash,expires_at,attempts FROM auth_password_reset_codes WHERE user_id=:id FOR UPDATE'
+            ), params).mappings().first()
+            stamp = now()
+            if challenge and challenge['expires_at'] > stamp and challenge['attempts'] < EMAIL_CODE_ATTEMPTS:
+                expected = reset_code_hash(key, account, address, challenge['nonce'], body.email_code)
+                valid = hmac.compare_digest(expected, challenge['code_hash'])
+                if valid:
+                    encoded = run_hash(lambda: HASHER.hash(password))
+                    conn.execute(text('''
+                        UPDATE users SET password_hash=:hash,password_changed_at=:now,auth_version=auth_version+1,
+                            failed_login_count=0,failed_login_window_started_at=NULL,locked_until=NULL WHERE id=:id
+                    '''), {**params, 'hash': encoded, 'now': stamp})
+                    conn.execute(text('DELETE FROM auth_password_reset_codes WHERE user_id=:id'), params)
+                    revoke_sessions(conn, account['id'], stamp)
+                else:
+                    conn.execute(text('UPDATE auth_password_reset_codes SET attempts=attempts+1 WHERE user_id=:id'), params)
+    if not valid:
+        fail(422, 'RESET_CODE_INVALID', '验证码无效或已过期，请检查邮箱和验证码，或重新发送')
+    return Response(status_code=204)
 
 
 @router.post('/login')
@@ -311,7 +536,10 @@ def login(body: Credentials, request: Request, response: Response):
 def me(request: Request):
     current = session(request)
     with database() as conn:
-        return {'user': public(load_user(conn, current['user_id'])), 'expires_at': iso(current['expires_at'])}
+        user = load_user(conn, current['user_id'])
+        if not user or user['status'] != 'active' or user['auth_version'] != current['auth_version']:
+            fail(401, 'SESSION_EXPIRED', '登录已失效，请重新登录')
+        return {'user': public(user), 'expires_at': iso(current['expires_at'])}
 
 
 @router.get('/admin/users')
@@ -334,6 +562,60 @@ def admin_users(request: Request, limit: int = Query(default=20, ge=1, le=100),
          'status': row['status'], 'created_at': iso(row['created_at']),
          'last_login_at': iso(row['last_login_at']) if row['last_login_at'] else None}
         for row in rows]}
+
+
+AccountId = Annotated[int, ApiPath(ge=1, le=(1 << 64) - 1)]
+
+
+def moderate_user(request, user_id, action):
+    check_origin(request)
+    current = session(request, csrf=True)
+    with database() as conn:
+        actor = locked_session_user(conn, current)
+        if actor['role'] != 'admin':
+            fail(403, 'ADMIN_REQUIRED', '需要管理员权限')
+        target = load_user(conn, user_id)
+        if not target:
+            fail(404, 'ACCOUNT_NOT_FOUND', '账号不存在，或已删除')
+        if target['role'] != 'user':
+            fail(403, 'ADMIN_PROTECTED', '管理员账号受保护')
+        target = load_user(conn, user_id, lock=True)
+        if not target:
+            fail(404, 'ACCOUNT_NOT_FOUND', '账号不存在，或已删除')
+        if target['role'] != 'user':
+            fail(403, 'ADMIN_PROTECTED', '管理员账号受保护')
+
+        params = {'id': user_id}
+        if action == 'delete':
+            conn.execute(text('DELETE FROM users WHERE id=:id'), params)
+        else:
+            status = 'active' if action == 'enable' else 'disabled'
+            if target['status'] == 'closed':
+                fail(409, 'ACCOUNT_CLOSED', '已关闭的账号无法恢复或停用')
+            if target['status'] == status:
+                return Response(status_code=204)
+            conn.execute(text('''
+                UPDATE users SET status=:status,auth_version=auth_version+1,
+                    failed_login_count=0,failed_login_window_started_at=NULL,locked_until=NULL WHERE id=:id
+            '''), {**params, 'status': status})
+            conn.execute(text('DELETE FROM auth_password_reset_codes WHERE user_id=:id'), params)
+            revoke_sessions(conn, user_id, now())
+        conn.execute(text('INSERT INTO auth_user_admin_audit (actor_id,target_id,action) VALUES (:actor,:target,:action)'),
+                     {'actor': actor['id'], 'target': user_id, 'action': action})
+    if action == 'delete':
+        drop_avatar_file(target['avatar_key'])
+    return Response(status_code=204)
+
+
+@router.patch('/admin/users/{user_id}', status_code=204)
+def update_user_status(user_id: AccountId, body: AdminUserStatus, request: Request):
+    action = 'enable' if body.status == 'active' else 'disable'
+    return moderate_user(request, user_id, action)
+
+
+@router.delete('/admin/users/{user_id}', status_code=204)
+def delete_user(user_id: AccountId, request: Request):
+    return moderate_user(request, user_id, 'delete')
 
 
 @router.get('/csrf')
@@ -483,6 +765,13 @@ def logout(request: Request):
     return response
 
 
+def revoke_sessions(conn, user_id, stamp):
+    conn.execute(
+        text('UPDATE user_sessions SET revoked_at=:now WHERE user_id=:id AND revoked_at IS NULL'),
+        {'now': stamp, 'id': user_id},
+    )
+
+
 def password_operation(body, request, change):
     check_origin(request)
     current = session(request, csrf=True)
@@ -503,7 +792,7 @@ def password_operation(body, request, change):
         conn.execute(text('UPDATE users SET auth_version=auth_version+1 WHERE id=:id'), {'id': user['id']})
         if change:
             conn.execute(text('UPDATE users SET password_hash=:hash,password_changed_at=:now WHERE id=:id'), {'hash': encoded, 'now': now(), 'id': user['id']})
-        conn.execute(text('UPDATE user_sessions SET revoked_at=:now WHERE user_id=:id AND revoked_at IS NULL'), {'now': now(), 'id': user['id']})
+        revoke_sessions(conn, user['id'], now())
     response = Response(status_code=204)
     clear_cookie(response)
     return response

@@ -1,45 +1,150 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { authRequest, loginUser, authNotice } from '../auth'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { ApiError, authRequest, loginUser, authNotice } from '../auth'
 import AuthSmoke from './AuthSmoke.vue'
 
 const props = defineProps<{ mode: 'login' | 'register' }>()
 const emit = defineEmits<{ navigate: [view: 'home' | 'login' | 'register'] }>()
 
 const register = computed(() => props.mode === 'register')
+const resetting = ref(false)
+const needsEmail = computed(() => register.value || resetting.value)
+const mailPurpose = computed(() => resetting.value ? 'password-reset' : 'register')
+const accountInput = ref<HTMLInputElement | null>(null)
+const forgotButton = ref<HTMLButtonElement | null>(null)
 const username = ref('')
 const nickname = ref('')
+const email = ref('')
+const emailCode = ref('')
+const emailInput = ref<HTMLInputElement | null>(null)
+const codeInput = ref<HTMLInputElement | null>(null)
+const sendingEmail = ref(false)
+const emailFeedback = ref('')
+const emailFailed = ref(false)
+const resendUntil = ref({ register: 0, 'password-reset': 0 })
+const clock = ref(Date.now())
+const resendIn = computed(() => Math.max(0, Math.ceil((resendUntil.value[mailPurpose.value] - clock.value) / 1000)))
+const sendLabel = computed(() => {
+  if (sendingEmail.value) return '正在发送…'
+  const seconds = resendIn.value
+  return seconds ? seconds + ' 秒后重发' : '发送验证码'
+})
+let countdown: ReturnType<typeof setInterval> | undefined
+let mailRequest: AbortController | undefined
 const password = ref('')
 const confirm = ref('')
 const shown = ref(false)
 const busy = ref(false)
 const error = ref('')
 
-watch(
-  () => props.mode,
-  () => {
-    password.value = ''
-    confirm.value = ''
-    error.value = ''
-    shown.value = false
-  },
-)
+function clearForm() {
+  password.value = ''
+  confirm.value = ''
+  emailCode.value = ''
+  emailFeedback.value = ''
+  emailFailed.value = false
+  mailRequest?.abort()
+  error.value = ''
+  shown.value = false
+}
+
+watch(() => props.mode, () => {
+  resetting.value = false
+  clearForm()
+})
+
+async function switchRecovery(open: boolean, afterReset = false) {
+  if (busy.value && !afterReset) return
+  resetting.value = open
+  clearForm()
+  email.value = ''
+  await nextTick()
+  if (open) emailInput.value?.focus()
+  else if (afterReset) accountInput.value?.focus()
+  else forgotButton.value?.focus()
+}
+
+watch(() => email.value.trim().toLowerCase(), () => {
+  emailCode.value = ''
+  emailFeedback.value = ''
+  emailFailed.value = false
+})
+
+onUnmounted(() => {
+  mailRequest?.abort()
+  clearInterval(countdown)
+})
+
+function startCountdown(purpose: 'register' | 'password-reset', seconds: number) {
+  clock.value = Date.now()
+  resendUntil.value[purpose] = clock.value + seconds * 1000
+  clearInterval(countdown)
+  countdown = setInterval(() => {
+    clock.value = Date.now()
+    if (Math.max(...Object.values(resendUntil.value)) <= clock.value) clearInterval(countdown)
+  }, 250)
+}
+
+async function sendEmailCode() {
+  if (sendingEmail.value || resendIn.value || busy.value || !emailInput.value?.reportValidity()) return
+  const address = email.value.trim().toLowerCase()
+  const purpose = mailPurpose.value
+  const request = new AbortController()
+  mailRequest = request
+  sendingEmail.value = true
+  emailFailed.value = false
+  emailFeedback.value = ''
+  error.value = ''
+  try {
+    const data = await authRequest(purpose + '/email-code', 'POST', { email: address }, false, request.signal)
+    if (request.signal.aborted) return
+    startCountdown(purpose, data.retry_after)
+    if (email.value.trim().toLowerCase() === address) {
+      emailCode.value = ''
+      const prefix = purpose === 'password-reset' ? '如果该地址已验证，验证码将发至该邮箱' : '验证码已发送'
+      emailFeedback.value = prefix + '，' + data.expires_in / 60 + ' 分钟内有效'
+      codeInput.value?.focus()
+    }
+  } catch (e) {
+    if (request.signal.aborted) return
+    if (e instanceof ApiError && e.retryAfter > 0) startCountdown(purpose, e.retryAfter)
+    if (email.value.trim().toLowerCase() === address) {
+      emailFailed.value = true
+      emailFeedback.value = (e as Error).message
+    }
+  } finally {
+    sendingEmail.value = false
+    mailRequest = undefined
+  }
+}
 
 async function submit() {
-  if (busy.value) return
+  if (busy.value || sendingEmail.value) return
   error.value = ''
-  if (register.value && password.value !== confirm.value) {
+  if (needsEmail.value && password.value !== confirm.value) {
     error.value = '两次输入的密码不一致'
     return
   }
   busy.value = true
   try {
-    if (register.value) {
+    if (resetting.value) {
+      await authRequest('password-reset', 'POST', {
+        email: email.value,
+        email_code: emailCode.value,
+        new_password: password.value,
+      })
+      authNotice.value = '密码已重置，请使用新密码登录'
+      await switchRecovery(false, true)
+    } else if (register.value) {
       await authRequest('register', 'POST', {
         username: username.value,
         password: password.value,
+        email: email.value,
+        email_code: emailCode.value,
         ...(nickname.value.trim() ? { nickname: nickname.value.trim() } : {}),
       })
+      email.value = ''
+      emailCode.value = ''
       authNotice.value = '注册成功，请使用新账号登录'
       emit('navigate', 'login')
     } else {
@@ -63,7 +168,7 @@ async function submit() {
       <nav class="auth-crumbs" aria-label="面包屑导航">
         <a href="/" @click.prevent="emit('navigate', 'home')">首页</a>
         <span aria-hidden="true">/</span>
-        <span>{{ register ? '注册账号' : '登录账号' }}</span>
+        <span>{{ resetting ? '找回密码' : register ? '注册账号' : '登录账号' }}</span>
       </nav>
 
       <section class="auth-split-card" aria-label="账号认证">
@@ -101,7 +206,7 @@ async function submit() {
         <!-- 右侧：极简浅色表单工作区 -->
         <div class="auth-form-pane">
           <div class="auth-form-inner">
-            <div class="ds-segmented auth-mode-switch" role="tablist" aria-label="切换登录或注册">
+            <div v-if="!resetting" class="ds-segmented auth-mode-switch" role="tablist" aria-label="切换登录或注册">
               <button
                 type="button"
                 role="tab"
@@ -123,25 +228,28 @@ async function submit() {
             </div>
 
             <header class="form-heading">
-              <h2>{{ register ? '创建你的海峡志愿账号' : '欢迎回来' }}</h2>
+              <h2>{{ resetting ? '找回密码' : register ? '创建你的海峡志愿账号' : '欢迎回来' }}</h2>
               <p>
                 {{
-                  register
-                    ? '设置登录账号与高强度密码，开启个人志愿工作台。'
-                    : '登录账号以访问 AI 规划历史记录与个人资料设置。'
+                  resetting
+                    ? '使用注册时验证的邮箱接收验证码'
+                    : register
+                      ? '验证邮箱后创建账号，可保存你的志愿表和 AI 规划记录'
+                      : '登录账号以访问 AI 规划历史记录与个人资料设置。'
                 }}
               </p>
             </header>
 
-            <div v-if="authNotice" class="auth-notice-box is-success" role="status">
+            <div v-if="authNotice && !resetting" class="auth-notice-box is-success" role="status">
               <span>{{ authNotice }}</span>
             </div>
 
             <form class="minimal-auth-form" @submit.prevent="submit">
-              <div class="ds-field">
+              <div v-if="!resetting" class="ds-field">
                 <label class="ds-field-label" for="auth-username">登录账号</label>
                 <input
                   id="auth-username"
+                  ref="accountInput"
                   v-model="username"
                   class="ds-input"
                   autocomplete="username"
@@ -174,20 +282,76 @@ async function submit() {
                 />
               </div>
 
+              <template v-if="needsEmail">
+                <div class="ds-field">
+                  <label class="ds-field-label" for="auth-email">邮箱地址</label>
+                  <input
+                    id="auth-email"
+                    ref="emailInput"
+                    v-model.trim="email"
+                    class="ds-input"
+                    type="email"
+                    name="email"
+                    autocomplete="email"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="254"
+                    :placeholder="resetting ? '输入注册时验证的邮箱' : '输入可接收验证码的邮箱'"
+                    required
+                  />
+                </div>
+
+                <div class="ds-field">
+                  <label class="ds-field-label" for="auth-email-code">邮箱验证码</label>
+                  <div class="auth-code-row">
+                    <input
+                      id="auth-email-code"
+                      ref="codeInput"
+                      v-model.trim="emailCode"
+                      class="ds-input auth-code-input"
+                      type="text"
+                      name="email_code"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxlength="6"
+                      placeholder="输入 6 位数字"
+                      aria-describedby="auth-email-feedback"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="ds-btn ds-btn-secondary auth-code-button"
+                      :disabled="sendingEmail || busy || resendIn > 0"
+                      @click="sendEmailCode"
+                    >
+                      {{ sendLabel }}
+                    </button>
+                  </div>
+                  <small id="auth-email-feedback" class="field-hint" :class="{ 'email-feedback-error': emailFailed }" role="status">
+                    {{ emailFeedback }}
+                  </small>
+                </div>
+              </template>
+
               <div class="ds-field">
-                <label class="ds-field-label" for="auth-password">登录密码</label>
+                <div class="label-with-tag">
+                  <label class="ds-field-label" for="auth-password">{{ resetting ? '新密码' : '登录密码' }}</label>
+                  <button v-if="!needsEmail" ref="forgotButton" type="button" class="recovery-link"
+                    :disabled="busy" @click="switchRecovery(true)">忘记密码？</button>
+                </div>
                 <div class="password-input-wrap">
                   <input
                     id="auth-password"
                     v-model="password"
                     class="ds-input"
                     :type="shown ? 'text' : 'password'"
-                    :autocomplete="register ? 'new-password' : 'current-password'"
+                    :autocomplete="needsEmail ? 'new-password' : 'current-password'"
                     name="password"
                     required
-                    :minlength="register ? 8 : 1"
+                    :minlength="needsEmail ? 8 : 1"
                     maxlength="128"
-                    :placeholder="register ? '至少 8 个字符，支持使用中文短语' : '输入登录密码'"
+                    :placeholder="needsEmail ? '至少 8 个字符，支持使用中文短语' : '输入登录密码'"
                   />
                   <button
                     type="button"
@@ -201,7 +365,7 @@ async function submit() {
                 </div>
               </div>
 
-              <div v-if="register" class="ds-field">
+              <div v-if="needsEmail" class="ds-field">
                 <label class="ds-field-label" for="auth-confirm">确认密码</label>
                 <input
                   id="auth-confirm"
@@ -219,12 +383,15 @@ async function submit() {
                 <span>{{ error }}</span>
               </div>
 
-              <button class="ds-btn ds-btn-primary auth-submit-btn" type="submit" :disabled="busy">
-                {{ busy ? '正在处理…' : register ? '立即创建账号' : '登录工作台' }}
+              <button class="ds-btn ds-btn-primary auth-submit-btn" type="submit" :disabled="busy || sendingEmail">
+                {{ busy ? '正在处理…' : resetting ? '重置密码' : register ? '立即创建账号' : '登录工作台' }}
               </button>
             </form>
 
-            <p class="auth-switch-footer">
+            <p v-if="resetting" class="auth-switch-footer">
+              <button type="button" class="recovery-link" :disabled="busy" @click="switchRecovery(false)">返回登录</button>
+            </p>
+            <p v-else class="auth-switch-footer">
               {{ register ? '已经拥有账号？' : '还没有海峡志愿账号？' }}
               <a
                 :href="register ? '/login/' : '/register/'"
@@ -467,6 +634,34 @@ async function submit() {
   line-height: 1.5;
 }
 
+.auth-code-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.auth-code-input {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-code-button {
+  padding-inline: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-code-button:disabled {
+  opacity: 1;
+  color: var(--ds-ink-3);
+  background: var(--ds-surface-muted);
+}
+
+.email-feedback-error {
+  color: var(--ds-rush);
+}
+
 .password-input-wrap {
   position: relative;
   display: flex;
@@ -504,6 +699,22 @@ async function submit() {
   text-align: center;
   font-size: 13px;
   color: var(--ds-ink-3);
+}
+
+.recovery-link {
+  border: 0;
+  background: transparent;
+  color: #b8dcff;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recovery-link:hover, .recovery-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .auth-switch-footer a {
