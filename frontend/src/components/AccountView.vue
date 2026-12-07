@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { authRequest, currentUser, authReady, signedOut, uploadAvatar, deleteAvatar } from '../auth'
 import AdminUsers from './AdminUsers.vue'
+import AccountEmailBinding from './AccountEmailBinding.vue'
 import SchoolFavorites from './SchoolFavorites.vue'
 import VolunteerPlans from './VolunteerPlans.vue'
 
@@ -241,7 +242,7 @@ async function secure(action: 'change-password' | 'logout-all') {
             @click.prevent="emit('navigate', 'account', 'security')"
           >
             <strong>账号安全</strong>
-            <small>修改密码与多设备会话管理</small>
+            <small>绑定邮箱、修改密码和管理登录设备</small>
           </a>
         </nav>
       </aside>
@@ -374,6 +375,8 @@ async function secure(action: 'change-password' | 'logout-all') {
         </template>
 
         <template v-else>
+          <AccountEmailBinding />
+
           <form class="ds-card settings-card" @submit.prevent="secure('change-password')">
             <header class="card-head">
               <h2>修改登录密码</h2>

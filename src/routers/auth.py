@@ -269,6 +269,10 @@ class ResetPassword(AccountEmailCode):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+class BindEmail(AccountEmailCode):
+    current_password: str = Field(min_length=1, max_length=128)
+
+
 class AdminUserStatus(Input):
     status: Literal['active', 'disabled']
 
@@ -304,15 +308,79 @@ def email_code_key():
     return key
 
 
-def lock_registration_code(conn, address_key):
+def email_delivery_settings():
+    try:
+        return registration_mail.settings()
+    except ValueError:
+        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
+
+
+def lock_email_challenge(conn, slot):
     return conn.execute(text(
         'SELECT nonce,code_hash,resend_at,expires_at,attempts '
         'FROM auth_registration_email_codes WHERE email_key=:key FOR UPDATE'
-    ), {'key': address_key}).mappings().first()
+    ), {'key': slot}).mappings().first()
 
 
-def registration_code_hash(key, address_key, nonce, code):
-    return hmac.digest(key, b'registration-code:' + address_key + nonce + code.encode('ascii'), 'sha256')
+def email_challenge_hash(key, binding, nonce, code):
+    return hmac.digest(key, binding + nonce + code.encode('ascii'), 'sha256')
+
+
+def reserve_email_challenge(conn, key, slot, binding, limits):
+    # Keep the original registration representation. Binding uses a separate keyed namespace.
+    nonce = secrets.token_bytes(16)
+    code = f'{secrets.randbelow(1_000_000):06d}'
+    current = now()
+    values = {'key': slot, 'nonce': nonce, 'hash': email_challenge_hash(key, binding, nonce, code),
+              'resend': current + timedelta(seconds=EMAIL_CODE_RESEND_DELAY),
+              'expiry': current + timedelta(seconds=EMAIL_CODE_TTL)}
+    conn.execute(text(
+        'INSERT IGNORE INTO auth_registration_email_codes '
+        '(email_key,nonce,code_hash,resend_at,expires_at) VALUES (:key,:nonce,:hash,:current,:current)'
+    ), {**values, 'current': current})
+    existing = lock_email_challenge(conn, slot)
+    if existing['resend_at'] > current:
+        retry = max(1, int((existing['resend_at'] - current).total_seconds() + 0.999))
+        fail(429, 'EMAIL_CODE_RESEND', '请稍后再发送验证码', retry)
+    for limit in limits:
+        rate_limit_bucket(conn, *limit)
+    conn.execute(text(
+        'UPDATE auth_registration_email_codes SET nonce=:nonce,code_hash=:hash,resend_at=:resend,'
+        'expires_at=:expiry,attempts=0 WHERE email_key=:key'
+    ), values)
+    return code, nonce
+
+
+def verify_email_challenge(conn, key, slot, binding, code):
+    challenge = lock_email_challenge(conn, slot)
+    if not challenge or challenge['expires_at'] <= now():
+        fail(422, 'EMAIL_CODE_EXPIRED', '请为当前邮箱获取新的验证码')
+    if challenge['attempts'] >= EMAIL_CODE_ATTEMPTS:
+        fail(422, 'EMAIL_CODE_ATTEMPTS', '验证码错误次数过多，请重新发送')
+    expected = email_challenge_hash(key, binding, challenge['nonce'], code)
+    valid = hmac.compare_digest(expected, challenge['code_hash'])
+    if not valid:
+        conn.execute(text('UPDATE auth_registration_email_codes SET attempts=attempts+1 WHERE email_key=:key'),
+                     {'key': slot})
+    return valid
+
+
+def require_correct_email_code(valid):
+    if not valid:
+        fail(422, 'EMAIL_CODE_INVALID', '验证码不正确，请检查邮件后重试')
+
+
+def send_email_challenge(mail, address, code, slot, nonce, *, action='注册'):
+    try:
+        registration_mail.send_code(mail, address, code, EMAIL_CODE_TTL, action=action)
+    except (OSError, smtplib.SMTPException, ValueError) as error:
+        logger.warning('Email challenge delivery failed (%s)', type(error).__name__)
+        with database() as conn:
+            conn.execute(text(
+                'DELETE FROM auth_registration_email_codes WHERE email_key=:key AND nonce=:nonce'
+            ), {'key': slot, 'nonce': nonce})
+        fail(503, 'EMAIL_DELIVERY_FAILED', '验证码邮件发送失败，请稍后重试')
+    return {'expires_in': EMAIL_CODE_TTL, 'retry_after': EMAIL_CODE_RESEND_DELAY}
 
 
 @router.post('/register/email-code')
@@ -320,47 +388,15 @@ def request_registration_code(body: AccountEmail, request: Request):
     check_origin(request)
     address = normalize_email(body.email)
     key = email_code_key()
-    try:
-        mail = registration_mail.settings()
-    except ValueError:
-        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
-
+    mail = email_delivery_settings()
     rate_limit(request, 'registration_email_ip', 20, 3600)
-    address_key = hmac.digest(key, b'registration-address:' + address.encode('ascii'), 'sha256')
-    nonce = secrets.token_bytes(16)
-    code = f'{secrets.randbelow(1_000_000):06d}'
-    code_hash = registration_code_hash(key, address_key, nonce, code)
-    current = now()
-    values = {'key': address_key, 'nonce': nonce, 'hash': code_hash,
-              'resend': current + timedelta(seconds=EMAIL_CODE_RESEND_DELAY),
-              'expiry': current + timedelta(seconds=EMAIL_CODE_TTL)}
+    slot = hmac.digest(key, b'registration-address:' + address.encode('ascii'), 'sha256')
     with database() as conn:
-        # Insert a lockable row for first-time recipients. Only one request reserves a send.
-        conn.execute(text(
-            'INSERT IGNORE INTO auth_registration_email_codes '
-            '(email_key,nonce,code_hash,resend_at,expires_at) VALUES (:key,:nonce,:hash,:current,:current)'
-        ), {**values, 'current': current})
-        existing = lock_registration_code(conn, address_key)
-        if existing['resend_at'] > current:
-            retry = max(1, int((existing['resend_at'] - current).total_seconds() + 0.999))
-            fail(429, 'EMAIL_CODE_RESEND', '请稍后再发送验证码', retry)
-        rate_limit_bucket(conn, 'registration_email_target', address_key.hex(), 8, 86400)
-        rate_limit_bucket(conn, 'registration_email_total', 'service', 100, 900)
-        conn.execute(text(
-            'UPDATE auth_registration_email_codes SET nonce=:nonce,code_hash=:hash,resend_at=:resend,'
-            'expires_at=:expiry,attempts=0 WHERE email_key=:key'
-        ), values)
-
-    try:
-        registration_mail.send_code(mail, address, code, EMAIL_CODE_TTL)
-    except (OSError, smtplib.SMTPException, ValueError) as exc:
-        logger.warning('Registration email delivery failed (%s)', type(exc).__name__)
-        with database() as conn:
-            conn.execute(text(
-                'DELETE FROM auth_registration_email_codes WHERE email_key=:key AND nonce=:nonce'
-            ), values)
-        fail(503, 'EMAIL_DELIVERY_FAILED', '验证码邮件发送失败，请稍后重试')
-    return {'expires_in': EMAIL_CODE_TTL, 'retry_after': EMAIL_CODE_RESEND_DELAY}
+        code, nonce = reserve_email_challenge(conn, key, slot, b'registration-code:' + slot, (
+            ('registration_email_target', slot.hex(), 8, 86400),
+            ('registration_email_total', 'service', 100, 900),
+        ))
+    return send_email_challenge(mail, address, code, slot, nonce)
 
 
 @router.post('/register', status_code=201)
@@ -375,35 +411,24 @@ def register(body: Registration, request: Request):
     rate_limit(request, 'registration_code_attempt', 30, 600)
     try:
         with database() as conn:
-            challenge = lock_registration_code(conn, address_key)
-            current = now()
-            if not challenge or challenge['expires_at'] <= current:
-                fail(422, 'EMAIL_CODE_EXPIRED', '请为当前邮箱获取新的验证码')
-            if challenge['attempts'] >= EMAIL_CODE_ATTEMPTS:
-                fail(422, 'EMAIL_CODE_ATTEMPTS', '验证码错误次数过多，请重新发送')
-            supplied = registration_code_hash(key, address_key, challenge['nonce'], body.email_code)
-            valid = hmac.compare_digest(supplied, challenge['code_hash'])
+            valid = verify_email_challenge(conn, key, address_key, b'registration-code:' + address_key, body.email_code)
             if valid:
                 rate_limit_bucket(conn, 'register', client_address(request), 5, 3600)
                 encoded = run_hash(lambda: HASHER.hash(password))
                 created = conn.execute(text(
                     'INSERT INTO users (username,password_hash,email,email_verified_at) '
                     'VALUES (:name,:hash,:email,:now)'
-                ), {'name': account, 'hash': encoded, 'email': address, 'now': current})
+                ), {'name': account, 'hash': encoded, 'email': address, 'now': now()})
                 conn.execute(text('INSERT INTO user_profiles (user_id,nickname,avatar_key) VALUES (:id,:name,:avatar)'),
                              {'id': created.lastrowid, 'name': display, 'avatar': 'blue'})
                 conn.execute(text('DELETE FROM auth_registration_email_codes WHERE email_key=:key'), {'key': address_key})
                 result = public(load_user(conn, created.lastrowid))
-            else:
-                conn.execute(text('UPDATE auth_registration_email_codes SET attempts=attempts+1 WHERE email_key=:key'),
-                             {'key': address_key})
     except IntegrityError as exc:
         code = getattr(exc.orig, 'args', ())
         if code and code[0] == 1062:
             fail(409, 'ACCOUNT_ALREADY_USED', '登录账号或邮箱已被使用')
         raise
-    if not valid:
-        fail(422, 'EMAIL_CODE_INVALID', '验证码不正确，请检查邮件后重试')
+    require_correct_email_code(valid)
     return {'user': result}
 
 
@@ -431,10 +456,7 @@ def request_password_reset(body: AccountEmail, request: Request, background: Bac
     check_origin(request)
     address = normalize_email(body.email)
     key = email_code_key()
-    try:
-        mail = registration_mail.settings()
-    except ValueError:
-        fail(503, 'EMAIL_UNAVAILABLE', '邮箱验证服务暂不可用，请稍后重试')
+    mail = email_delivery_settings()
 
     rate_limit(request, 'reset_email_ip', 20, 3600)
     address_key = hmac.digest(key, b'reset-limit:' + address.encode('ascii'), 'sha256').hex()
@@ -636,6 +658,84 @@ def locked_session_user(conn, current):
     if not user or user['status'] != 'active' or user['auth_version'] != current['auth_version'] or not live or live['revoked_at']:
         fail(401, 'SESSION_EXPIRED', '登录已失效，请重新登录')
     return user
+
+
+def account_email_status(user):
+    local, separator, domain = (user['email'] or '').rpartition('@')
+    return {'verified': user['email_verified_at'] is not None,
+            'masked_email': f'{local[:1]}***@{domain}' if separator else None}
+
+
+def require_unverified_email(user):
+    if user['email_verified_at'] is not None:
+        fail(409, 'EMAIL_ALREADY_VERIFIED', '该账号已绑定邮箱，请刷新查看')
+
+
+def binding_challenge(key, user, address):
+    account = f"bind-email:{user['id']}:{user['auth_version']}".encode('ascii')
+    slot = hmac.digest(key, account, 'sha256')
+    return slot, b'bind-email-code:' + slot + address.encode('ascii')
+
+
+@router.get('/email')
+def get_account_email(request: Request):
+    current = session(request)
+    with database() as conn:
+        user = load_user(conn, current['user_id'])
+        if not user or user['status'] != 'active' or user['auth_version'] != current['auth_version']:
+            fail(401, 'SESSION_EXPIRED', '登录已失效，请重新登录')
+        return account_email_status(user)
+
+
+@router.post('/email/code')
+def request_binding_code(body: AccountEmail, request: Request):
+    check_origin(request)
+    current = session(request, csrf=True)
+    address = normalize_email(body.email)
+    key = email_code_key()
+    mail = email_delivery_settings()
+    rate_limit(request, 'bind_email_ip', 20, 3600)
+    email_key = hmac.digest(key, b'bind-email-rate:' + address.encode('ascii'), 'sha256').hex()
+    with database() as conn:
+        user = locked_session_user(conn, current)
+        require_unverified_email(user)
+        slot, binding = binding_challenge(key, user, address)
+        code, nonce = reserve_email_challenge(conn, key, slot, binding, (
+            ('bind_email_user', str(user['id']), 8, 86400),
+            ('bind_email_target', email_key, 8, 86400),
+            ('bind_email_total', 'service', 100, 900),
+        ))
+    return send_email_challenge(mail, address, code, slot, nonce, action='绑定邮箱')
+
+
+@router.post('/email')
+def bind_account_email(body: BindEmail, request: Request):
+    check_origin(request)
+    current = session(request, csrf=True)
+    address = normalize_email(body.email)
+    key = email_code_key()
+    with database() as conn:
+        rate_limit_bucket(conn, 'bind_code_ip', client_address(request), 30, 600)
+        rate_limit_bucket(conn, 'bind_code_user', str(current['user_id']), 10, 300)
+    try:
+        with database() as conn:
+            user = locked_session_user(conn, current)
+            require_unverified_email(user)
+            slot, binding = binding_challenge(key, user, address)
+            valid = verify_email_challenge(conn, key, slot, binding, body.email_code)
+            if valid:
+                if not verify(user['password_hash'], body.current_password):
+                    fail(400, 'CURRENT_PASSWORD_INVALID', '当前密码不正确')
+                stamp = now()
+                conn.execute(text('UPDATE users SET email=:email,email_verified_at=:stamp WHERE id=:id'),
+                             {'email': address, 'stamp': stamp, 'id': user['id']})
+                conn.execute(text('DELETE FROM auth_registration_email_codes WHERE email_key=:key'), {'key': slot})
+    except IntegrityError as error:
+        if getattr(error.orig, 'args', ())[:1] == (1062,):
+            fail(409, 'EMAIL_ALREADY_USED', '该邮箱已绑定其他账号，请使用另一个邮箱')
+        raise
+    require_correct_email_code(valid)
+    return account_email_status({'email': address, 'email_verified_at': stamp})
 
 
 @router.patch('/profile')
