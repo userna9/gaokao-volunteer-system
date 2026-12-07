@@ -1,12 +1,11 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
+import { escape, firstPaint, heroPoster, pathFor, startStyle } from './first-paint.mjs'
 
 const site = 'https://gaokao.xn--sqrp13btua.top'
 const pages = JSON.parse(await readFile('src/pageMetadata.json', 'utf8'))
 const manifest = JSON.parse(await readFile('dist/build-manifest.json', 'utf8'))
-const shell = await readFile('dist/index.html', 'utf8')
-const pathFor = key => key === 'home' ? '/' : '/' + key + '/'
-const escape = text => text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const heroPoster = '/images/cinematic/hero-campus.jpg'
+const shell = (await readFile('dist/index.html', 'utf8'))
+  .replace('<link rel="stylesheet"', '<link rel="stylesheet" media="print" fetchpriority="high" data-app-styles')
 const image = site + heroPoster
 const publicPages = Object.keys(pages).filter(key => pages[key].index)
 const routeChunks = {
@@ -16,7 +15,6 @@ const routeChunks = {
   'popular-cities': 'PopularCities', 'popular-majors': 'PopularMajors', 'university-rankings': 'UniversityRankings',
   mentor: 'MentorDirectory', ai: 'AiAnalysis', account: 'AccountView', login: 'AuthView', register: 'AuthView',
 }
-const baseStyle = '<style>.site-preview{max-width:69rem;margin:3rem auto;padding:0 5vw;color:#142b44;font:1rem/1.65 system-ui,sans-serif}.site-preview nav{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem}.site-preview h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.15;margin:2rem 0 1rem}.site-preview p{max-width:48rem}.site-preview a{color:#075dbe}.site-preview .site-preview-brand{font-size:1.25rem;font-weight:700;text-decoration:none}@media(prefers-color-scheme:dark){.site-preview{color:#f3f7ff}.site-preview a{color:#8fbeff}}</style>'
 
 for (const [key, page] of Object.entries(pages)) {
   const path = pathFor(key)
@@ -32,11 +30,12 @@ for (const [key, page] of Object.entries(pages)) {
       url, image, 'image:width': '1424', 'image:height': '752', 'image:alt': '海峡志愿校园海报',
     }).map(([name, value]) => '<meta property="og:' + name + '" content="' + escape(value) + '">'),
     '<meta name="twitter:card" content="summary_large_image">',
-    baseStyle,
+    startStyle,
   ]
   const chunk = manifest['src/components/' + routeChunks[key] + '.vue']
   if (chunk) {
     meta.push('<link rel="modulepreload" href="/' + chunk.file + '">')
+    for (const css of chunk.css ?? []) meta.push('<link rel="preload" as="style" crossorigin href="/' + css + '">')
   }
   if (key === 'home') {
     meta.push('<link rel="preload" as="image" fetchpriority="high" href="' + heroPoster + '">')
@@ -44,14 +43,8 @@ for (const [key, page] of Object.entries(pages)) {
   if (key === 'score-rank') {
     meta.push('<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/data2/score-rank/options">')
   }
-  const nav = publicPages.filter(name => name !== 'home' && name !== key)
-    .map(name => '<a href="' + pathFor(name) + '">' + escape(pages[name].label) + '</a>').join('')
-  const markup = '<main class="site-preview"><a class="site-preview-brand" href="/">海峡志愿</a>' +
-    '<h1>' + escape(page.headline) + '</h1><p>' + escape(page.description) + '</p>' +
-    (page.detail ? '<p>' + escape(page.detail) + '</p>' : '') +
-    '<nav aria-label="网站导航">' + nav + '</nav></main>'
   const html = shell.replace('<title>海峡志愿</title>', meta.join('\n    '))
-    .replace('<div id="app"></div>', '<div id="app">' + markup + '</div>')
+    .replace('<div id="app"></div>', '<div id="app">' + firstPaint(key, pages, publicPages) + '</div>')
   const dir = key === 'home' ? 'dist' : 'dist/' + key
   await mkdir(dir, { recursive: true })
   await writeFile(dir + '/index.html', html)

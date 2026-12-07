@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import CoastOcean from './CoastOcean.vue'
 import WorkspaceLaptop from './WorkspaceLaptop.vue'
 import PlanningBackdrop from './PlanningBackdrop.vue'
+import pages from '../pageMetadata.json'
 
 const emit = defineEmits<{
   (e: 'navigate', key: string): void
@@ -164,6 +165,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  document.documentElement.removeAttribute('data-home-first-paint')
   document.documentElement.removeAttribute('data-cine')
   document.documentElement.removeAttribute('data-cine-scrolled')
   document.documentElement.removeAttribute('data-cine-tone')
@@ -202,9 +204,9 @@ onBeforeUnmount(() => {
       <div class="cine-hero-scrim" aria-hidden="true"></div>
 
       <div class="cine-hero-inner">
-        <p class="cine-eyebrow">Your Future, Beyond Limits</p>
-        <h1 id="cine-title" class="cine-title">看见更远的未来</h1>
-        <p class="cine-sub">用数据探索选择，以智能照亮未来。从院校、专业到历年录取，让每一次决定都有据可查。</p>
+        <p class="cine-eyebrow">{{ pages.home.heroTagline }}</p>
+        <h1 id="cine-title" class="cine-title">{{ pages.home.headline }}</h1>
+        <p class="cine-sub">{{ pages.home.heroSubtitle }}</p>
         <div class="cine-actions">
           <button type="button" class="cine-btn cine-btn-primary button-sweep" @click="go('schools')">
             探索院校 <span aria-hidden="true">→</span>

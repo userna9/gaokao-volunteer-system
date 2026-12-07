@@ -2,6 +2,8 @@
   "home": {
     "label": "海峡志愿",
     "headline": "看见更远的未来",
+    "heroTagline": "Your Future, Beyond Limits",
+    "heroSubtitle": "用数据探索选择，以智能照亮未来。从院校、专业到历年录取，让每一次决定都有据可查。",
     "description": "全国院校与专业信息、历年专业录取、一分一段和高考资料。冲稳保历史参考目前支持湖南、广东、江苏。",
     "detail": "院校和录取覆盖范围随数据库收录更新，可按地区、年份和科类查询。",
     "index": true

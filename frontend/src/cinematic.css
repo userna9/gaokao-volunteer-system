@@ -943,3 +943,9 @@ html[data-cine] .portal-app .header-inner {
   z-index: 2;
 }
 
+
+/* The prerendered poster has already shown this copy on a cold visit. */
+html[data-home-first-paint] .cine-hero :is(.cine-eyebrow, .cine-title, .cine-sub, .cine-actions, .cine-hero-foot) {
+  animation: none;
+  opacity: 1;
+}

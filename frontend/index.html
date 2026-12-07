@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        if (localStorage.getItem('haixia-color-theme') === 'dark') document.documentElement.dataset.userTheme = 'dark'
+      } catch { /* Storage may be unavailable. */ }
+    </script>
     <title>海峡志愿</title>
     <link rel="icon" type="image/svg+xml" href="/images/brand/haixia-strait-mark.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/haixia-strait-mark-180.png" />
